@@ -1,5 +1,7 @@
 # AppSec Workbench
 
+[![Tests](https://github.com/moneyflipin/appsec-workbench/actions/workflows/tests.yml/badge.svg)](https://github.com/moneyflipin/appsec-workbench/actions/workflows/tests.yml)
+
 Two local tools for C developers. **SAST Sentinel** compares static analysis reports across revisions. **DAST Workbench** records local AFL++ runs so you can compare test inputs and review what happened after a run ends.
 
 | Tool | Start here | Output |
