@@ -2,7 +2,7 @@
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 Count = Annotated[int, Field(ge=0, le=2**63 - 1)]
 Duration = Annotated[float, Field(ge=0, le=1e10, allow_inf_nan=False)]
@@ -25,7 +25,20 @@ class Suppression(Input):
     suppressed: Count | None = None
 
 
+class Comparison(Input):
+    new: Count | None = None
+    resolved: Count | None = None
+    unchanged: Count | None = None
+
+
+class Thresholds(Input):
+    passed: bool | None = None
+    counts: dict[Literal["error", "warning", "note", "none"], Count] | None = None
+
+
 class Policies(Input):
+    thresholds: Thresholds | None = None
+    comparison: Comparison | None = None
     suppression: Suppression | None = None
 
 
@@ -51,13 +64,33 @@ class Sentinel(Input):
             scanner = self.scanners.get("cppcheck")
             if not scanner or scanner.findings != policy.active + policy.suppressed:
                 raise ValueError("Inconsistent Cppcheck counts")
+        gate = self.policies.thresholds
+        if gate and gate.counts and policy and policy.status == "success":
+            if sum(gate.counts.values()) != policy.active:
+                raise ValueError("Severity counts must describe active findings")
+        if gate and ((self.exit_code == 1 and gate.passed is True)
+                     or (self.exit_code == 0 and gate.passed is False)):
+            raise ValueError("Contradictory gate result")
         return self
 
     def outcome(self) -> Outcome:
         return {0: "completed", 1: "gate_failed", 2: "error", 130: "cancelled"}[self.exit_code]
 
 
+class FuzzerStats(Input):
+    execs_done: Count | None = None
+    edges_found: Count | None = None
+
+    @field_validator("execs_done", "edges_found", mode="before")
+    @classmethod
+    def from_counter(cls, value):
+        if isinstance(value, str) and value.isascii() and value.isdecimal():
+            return int(value)
+        return value
+
+
 class Workbench(Input):
+    fuzzer_stats: FuzzerStats | None = None
     status: Literal["ok", "error", "cancelled"]
     mode: Literal["single", "corpus", "corpus-dictionary", "fuzz"]
     duration_seconds: Duration

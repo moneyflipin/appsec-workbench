@@ -55,16 +55,24 @@ def save(db, project, original, report):
         INSERT INTO runs(project, kind, outcome, digest, summary) VALUES (?,?,?,?,?)
         ON CONFLICT(project, digest) DO NOTHING
     """, (project, kind, report.outcome(), digest, report.model_dump_json(exclude_none=True)))
+    created = cursor.rowcount == 1
+    if not created:
+        # Reimporting a v0.2 report restores the newly supported metrics in place.
+        db.execute("UPDATE runs SET summary=? WHERE project=? AND digest=?",
+                   (report.model_dump_json(exclude_none=True), project, digest))
     row = db.execute("SELECT * FROM runs WHERE project=? AND digest=?", (project, digest)).fetchone()
-    return unpack(row), cursor.rowcount == 1
+    return unpack(row), created
 
 
-def history(db, project, kind, outcome, limit, offset):
+def history(db, project, kind, outcome, limit, offset, before_id=None):
     filters, args = [], []
     for field, value in (("project", project), ("kind", kind), ("outcome", outcome)):
         if value is not None:
             filters.append(field + "=?")
             args.append(value)
+    if before_id is not None:
+        filters.append("id < ?")
+        args.append(before_id)
     where = " WHERE " + " AND ".join(filters) if filters else ""
     db.execute("BEGIN")
     total = db.execute("SELECT count(*) FROM runs" + where, args).fetchone()[0]

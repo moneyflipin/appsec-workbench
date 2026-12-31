@@ -107,3 +107,30 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(self.client.get(RUNS, headers={"host": "other.invalid"}).status_code, 400)
         self.assertEqual(self.client.post(URL, json=DAST, headers={"Origin": "https://other.invalid"}).status_code, 403)
         self.assertEqual(self.client.post(URL, content="{}").status_code, 415)
+
+    def test_cursor_survives_concurrent_insert(self):
+        for i in range(105):
+            self.assertEqual(self.client.post(URL, json={**DAST, "input_used": i}).status_code, 201)
+        first = self.client.get(URL + "&limit=100").json()
+        self.client.post(URL, json=SAST)
+        last_id = first["items"][-1]["id"]
+        second = self.client.get(URL + f"&before_id={last_id}").json()
+        self.assertEqual(second["total"], 5)
+        ids = [row["id"] for row in first["items"] + second["items"]]
+        self.assertEqual(ids, list(range(105, 0, -1)))
+
+    def test_statistics_and_privacy(self):
+        data = self.client.post(URL, json=SAST).json()["summary"]["policies"]
+        self.assertEqual(data["comparison"]["resolved"], 2)
+        self.assertIs(data["thresholds"]["passed"], False)
+        self.assertEqual(sum(data["thresholds"]["counts"].values()), 3)
+        stats = {"execs_done": "123", "edges_found": "0", "command_line": "private"}
+        result = self.client.post(URL, json={**DAST, "fuzzer_stats": stats})
+        self.assertEqual(result.json()["summary"]["fuzzer_stats"], {"execs_done": 123, "edges_found": 0})
+        self.assertNotIn("private", result.text)
+
+    def test_reject_contradictory_metrics(self):
+        report = json.loads(json.dumps(SAST))
+        report["policies"]["thresholds"]["counts"]["warning"] = 44
+        self.assertEqual(self.client.post(URL, json=report).status_code, 422)
+        self.assertEqual(self.client.post(URL, json={**SAST, "exit_code": 0}).status_code, 422)

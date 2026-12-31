@@ -18,6 +18,9 @@ jobs:
             apt-get install -y --no-install-recommends cppcheck afl++ clang golang-go build-essential python3 xvfb xterm scrot fonts-dejavu-core
             cppcheck --version
             go version
+            # This job only checks the healthy classifier and its telemetry.
+            # Hosted runners pipe core dumps. Do not change the host kernel settings.
+            export AFL_I_DONT_CARE_ABOUT_MISSING_CRASHES=1
             bash scripts/check_examples.sh
           '
       - name: Verify the generated summaries through FastAPI

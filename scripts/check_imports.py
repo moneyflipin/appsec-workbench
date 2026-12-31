@@ -30,6 +30,7 @@ def main():
             assert client.post(path, json=report).status_code == 200
         records = client.get("/api/v1/runs?project=examples").json()["items"]
         assert [row["kind"] for row in records] == ["dast", "sast"]
+        assert records[0]["summary"]["fuzzer_stats"]["execs_done"] == int(workbench["fuzzer_stats"]["execs_done"])
         assert records[1]["summary"]["policies"]["suppression"]["active"] == len(findings)
         print("Verified", len(findings), "Cppcheck findings and", workbench["fuzzer_stats"]["execs_done"],
               "local classifier executions")

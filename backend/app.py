@@ -10,6 +10,7 @@ from typing import Annotated
 from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import TypeAdapter
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
@@ -47,7 +48,7 @@ def create_app(database=None):
         storage.initialize(path)
         yield
 
-    app = FastAPI(title="AppSec Workbench", version="0.2.0", lifespan=lifespan,
+    app = FastAPI(title="AppSec Workbench", version="0.3.0", lifespan=lifespan,
                   description="Import completed local summaries. No scans are started.",
                   redoc_url=None)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
@@ -96,10 +97,11 @@ def create_app(database=None):
     @app.get("/api/v1/runs", response_model=History, response_model_exclude_none=True)
     def list_runs(project: Slug | None = None, kind: Kind | None = None,
                   outcome: Outcome | None = None, limit: int = Query(25, ge=1, le=100),
-                  offset: int = Query(0, ge=0, le=2**31 - 1)):
+                  offset: int = Query(0, ge=0, le=2**31 - 1),
+                  before_id: int | None = Query(None, ge=1, le=2**63 - 1)):
         """List the newest imports first. Total counts all matching rows."""
         with storage.connection(path) as db:
-            return storage.history(db, project, kind, outcome, limit, offset)
+            return storage.history(db, project, kind, outcome, limit, offset, before_id)
 
     @app.get("/api/v1/runs/{run_id}", response_model=Run, response_model_exclude_none=True)
     def get_run(run_id: int):
@@ -118,6 +120,10 @@ def create_app(database=None):
                 SELECT project AS name, count(*) AS runs, max(imported_at) AS last_import
                 FROM runs GROUP BY project ORDER BY max(id) DESC
             """)]
+
+    ui = Path(__file__).resolve().parents[1] / "frontend" / "dist"
+    if (ui / "index.html").is_file():
+        app.mount("/", StaticFiles(directory=ui, html=True), name="dashboard")
 
     return app
 
