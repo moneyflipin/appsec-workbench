@@ -14,6 +14,8 @@
 
 ## Explore the dashboard
 
+[Repeated runs](frontend/README.md#repeated-runs) groups DAST summaries and shows the median, spread and a 95% median interval when enough measurements are available.
+
 Open **Reports** to [compare two SARIF files or inspect AFL++ measurements](frontend/README.md#local-reports). Files stay in the browser.
 
 [Start the React dashboard](frontend/) · [How metrics are calculated](frontend/README.md#what-the-numbers-mean) · [Integration tests](https://github.com/moneyflipin/appsec-workbench/actions/workflows/integration.yml)

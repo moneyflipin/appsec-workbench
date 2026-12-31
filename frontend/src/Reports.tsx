@@ -1,3 +1,4 @@
+import { Batch } from "./Batch";
 import { useState, useRef } from "react";
 import { FileSearch, Upload, ChevronLeft, ChevronRight } from "lucide-react";
 import {
@@ -259,6 +260,22 @@ function Runs({ a, b, t }: { a: Experiment; b?: Experiment; t: T }) {
   );
 }
 export function Reports({ t }: { t: T }) {
+  const [batch, toggle] = useState(false);
+  return (
+    <>
+      <div className="filters reportFilters">
+        <button aria-pressed={!batch} onClick={() => toggle(false)}>
+          {t("File comparison", "Сравнение файлов")}
+        </button>
+        <button aria-pressed={batch} onClick={() => toggle(true)}>
+          {t("Repeated runs", "Серии запусков")}
+        </button>
+      </div>
+      {batch ? <Batch t={t} /> : <Files t={t} />}
+    </>
+  );
+}
+function Files({ t }: { t: T }) {
   const [a, first] = useState<Loaded | null>(null),
     [b, second] = useState<Loaded | null>(null);
   const [error, fail] = useState(false),

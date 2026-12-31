@@ -663,7 +663,7 @@ function App() {
           </>
         )}
         <footer>
-          <Activity /> AppSec Workbench · v0.4.0{" "}
+          <Activity /> AppSec Workbench · v0.5.0{" "}
           <a href="/docs">
             API <ArrowUpRight />
           </a>

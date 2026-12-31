@@ -1,3 +1,4 @@
+import "./series.test.mjs";
 import { chromium } from "playwright-core";
 import { readFileSync, readdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -169,6 +170,39 @@ try {
   });
   await $(".reports [role=alert]").waitFor();
   assert.equal(await $(".reports > section").count(), 1);
+  await click("Repeated runs");
+  await $('[aria-label="Series files"]').setInputFiles([dast, dast]);
+  assert.match(
+    await $("[data-testid=account]").innerText(),
+    /Included 1 · Duplicates 1/,
+  );
+  if (real)
+    assert.equal(
+      await $("[data-stat=median]").innerText(),
+      String(b.fuzzer_stats.execs_done),
+    );
+  else await page.getByText("No measurements", { exact: true }).waitFor();
+  await click("Duration, s");
+  assert.ok(
+    Math.abs(
+      Number(await $("[data-stat=median]").innerText()) - b.duration_seconds,
+    ) < 1e-6,
+  );
+  assert.equal(await $("[data-stat=iqr]").innerText(), "—");
+  await click("Clear");
+  assert.equal(await $(".batch").count(), 0);
+  if (real) {
+    await $('[aria-label="Series folder"]').setInputFiles(root);
+    assert.match(
+      await $("[data-testid=account]").innerText(),
+      /Selected 1 · Included 1/,
+    );
+    await click("Executions");
+    assert.equal(
+      await $("[data-stat=median]").innerText(),
+      String(b.fuzzer_stats.execs_done),
+    );
+  }
   page.off("request", track);
   assert.deepEqual(requests, []);
   await click("Overview");

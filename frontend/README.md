@@ -60,3 +60,15 @@ Select **Reports → Open file A**. Try the [saved SARIF](../sast/examples/saved
 SARIF matching uses the driver name, rule, exact first location URI and start line. Repeated entries count separately. Moving a line or changing path prefixes can produce a resolved and a new entry. Use consistent paths and review the messages before claiming a fix.
 
 For AFL++, the last sample in each second wins. A single time point shows the measured value only. The reader rejects decreasing times or execution counts and accepts at most 100,000 samples. A delta between two summaries describes those runs only. Check the target, build and duration before interpreting it.
+
+## Repeated runs
+
+In **Reports → Repeated runs**, select multiple DAST summaries or a folder containing run directories. Folder selection reads only files named `summary.json`. Processing stays in this tab. The limit is 200 files, 10 MiB each and 20 MiB combined. Selecting again replaces the batch.
+
+1. Check the counts of excluded, invalid and duplicate files. Only successful runs are included. Within matching metadata, the first report per AFL++ start time and PID wins. Without both identifiers the reader compares serialized JSON, so review copies manually.
+2. Check group membership under **Source values**. Groups match on mode, architecture, work directory, build and target commands, AFL++ version, input count, stop reason and elapsed time rounded to seconds. Incomplete grouping metadata keeps a run separate. Matching labels cannot verify identical binaries, input contents, hardware or configured time limits. Rounding may split similar runs. Selecting by elapsed time can bias duration estimates.
+3. Choose executions, final edges or duration. The denominator counts included runs in the group. The numerator counts available measurements, including zero. A dash means unavailable.
+
+The median and quartiles use linear interpolation at zero-based position `(n − 1) × p`. IQR is Q3 minus Q1. Relative spread is 100 × IQR / median and is omitted for a zero median. One observation gives no spread estimate. Small samples describe observed variation only.
+
+For independent observations from the same distribution, the interval for the population median uses the two-sided sign test. Choose the largest k with P(Binomial(n, 0.5) < k) ≤ 0.025. Report the kth smallest and kth largest values. Coverage is at least 95% under these assumptions. Fewer than six observations cannot give a bounded interval by this method. The interval does not establish reproducibility across environments or account for excluded runs.
