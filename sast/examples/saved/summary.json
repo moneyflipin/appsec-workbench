@@ -1,0 +1,39 @@
+{
+  "work_dir": "demo / synthetic data",
+  "exit_code": 1,
+  "duration_seconds": 0.42,
+  "scanners": {
+    "cppcheck": {
+      "status": "success",
+      "findings": 4,
+      "duration_seconds": 0.42
+    }
+  },
+  "policies": {
+    "comparison": {
+      "status": "success",
+      "new": 1,
+      "resolved": 2,
+      "unchanged": 2
+    },
+    "suppression": {
+      "status": "success",
+      "active": 3,
+      "suppressed": 1
+    },
+    "thresholds": {
+      "status": "success",
+      "passed": false,
+      "limits": {"error": 0},
+      "counts": {"error": 1, "warning": 1, "note": 1, "none": 0},
+      "exceeded": [
+        {
+          "level": "error",
+          "limit": 0,
+          "count": 1,
+          "reason": "1 error exceeds the limit of 0"
+        }
+      ]
+    }
+  }
+}

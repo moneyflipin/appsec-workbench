@@ -253,12 +253,13 @@ def _report(args, console):
                 raise ValueError("expected active/suppressed finding arrays")
         except (OSError, ValueError, KeyError, TypeError) as exc:
             raise SarifError(f"Invalid suppression report: {exc}") from exc
-    if args.level:
-        items = [item for item in items if item["level"] == args.level]
-    if args.rule:
-        items = [item for item in items if matches(item["rule"], args.rule)]
-    if args.path_glob:
-        items = [item for item in items if matches(item["file"], args.path_glob)]
+    def selected(item):
+        return ((not args.level or item["level"] == args.level)
+                and (not args.rule or matches(item["rule"], args.rule))
+                and (not args.path_glob or matches(item["file"], args.path_glob)))
+
+    items = list(filter(selected, items))
+    suppressed = list(filter(selected, suppressed))
     if args.limit is not None:
         console.settings["max_findings"] = args.limit
     console.banner()

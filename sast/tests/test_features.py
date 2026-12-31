@@ -30,6 +30,26 @@ class FeatureTests(unittest.TestCase):
                               cwd=self.root, env={**os.environ, 'PYTHONPATH': str(test_cli.PROJECT), **(env or {})},
                               capture_output=True, text=True, timeout=15)
 
+    def test_saved_report_filters_apply_to_suppressed_rows(self):
+        sample = test_cli.PROJECT / 'examples/saved'
+        for args, active, suppressed in [
+            (['--level', 'error'], 1, 0),
+            (['--path', 'vendor/*'], 0, 1),
+            (['--rule', 'unused*'], 1, 1),
+            (['--level', 'note', '--rule', 'unused*'], 0, 0),
+        ]:
+            with self.subTest(args=args):
+                result = self.command('report', sample, '--json', *args)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                data = json.loads(result.stdout)
+                self.assertEqual(len(data['findings']), active)
+                self.assertEqual(len(data['suppressed']), suppressed)
+
+    def test_saved_html_escapes_duration(self):
+        path = self.root / 'time.html'
+        html_report(path, {'duration_seconds': '<b>time</b>'}, [])
+        self.assertIn('&lt;b&gt;time&lt;/b&gt;', path.read_text())
+
     def test_clean_json_success_failure_and_global_options(self):
         exe = self.fake_cppcheck()
         config = self.config(f'[sast.scanner_options.cppcheck]\nexecutable = "{exe}"\n')

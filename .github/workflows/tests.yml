@@ -14,6 +14,8 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -m unittest discover -s tests -v
+      - name: Check report on mobile and desktop widths
+        run: python3 ../scripts/check_report.py
       - run: for cfg in examples/configs/*.toml; do python3 -m sast_project validate "$cfg" || exit 1; done
   workbench:
     runs-on: ubuntu-24.04

@@ -1,0 +1,34 @@
+{
+  "active": [
+    {
+      "level": "error",
+      "rule": "nullPointer",
+      "file": "src/parser.c",
+      "line": 42,
+      "message": "Pointer may be null before use."
+    },
+    {
+      "level": "warning",
+      "rule": "unusedVariable",
+      "file": "src/reader.c",
+      "line": 18,
+      "message": "Variable \u201csize\u201d is never used."
+    },
+    {
+      "level": "note",
+      "rule": "unreadVariable",
+      "file": "src/cache.c",
+      "line": 75,
+      "message": "Assigned value is never read."
+    }
+  ],
+  "suppressed": [
+    {
+      "level": "warning",
+      "rule": "unusedVariable",
+      "file": "vendor/util.c",
+      "line": 9,
+      "message": "Variable \u201cindex\u201d is never used."
+    }
+  ]
+}
