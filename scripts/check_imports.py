@@ -1,5 +1,6 @@
 """Integration checks for summaries produced by scripts/check_examples.sh."""
 
+from collections import Counter
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -18,6 +19,10 @@ def main():
     assert any(item["rule"] == "arrayIndexOutOfBounds" for item in findings), findings
     assert workbench["status"] == "ok" and workbench["input_used"] == 3
     assert int(workbench["fuzzer_stats"]["execs_done"]) > 0
+    raw = (dast.parent / "out/default/fuzzer_stats").read_text().splitlines()
+    counters = {line.partition(":")[0].strip(): line.partition(":")[2].strip() for line in raw}
+    for key in ("execs_done", "edges_found"):
+        assert workbench["fuzzer_stats"][key] == counters[key], key
     for stage in ("build", "fuzzing"):
         assert (dast.parent / "screenshots" / f"{stage}.png").read_bytes().startswith(b"\x89PNG")
     after = Path("sast/artifacts/demo-exceeded")
@@ -28,6 +33,11 @@ def main():
     assert diff["unchanged"] + diff["resolved"] == len(findings)
     assert diff["unchanged"] + diff["new"] == len(new_items["active"]) + len(new_items["suppressed"])
     assert len(new_items["suppressed"]) == 1
+    levels = Counter(item["level"] for item in new_items["active"])
+    threshold = changed["policies"]["thresholds"]
+    assert Counter(threshold["counts"]) == levels
+    assert levels["error"] > threshold["limits"]["error"]
+    print("SAST delta", {k: diff[k] for k in ("new", "resolved", "unchanged")}, "active", dict(levels))
     assert changed["exit_code"] == 1 and changed["policies"]["thresholds"]["passed"] is False
     with TemporaryDirectory() as tmp, TestClient(
         create_app(Path(tmp) / "check.db"), base_url="http://localhost"

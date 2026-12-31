@@ -2,7 +2,7 @@
 # Run only the repository's small, deterministic fixtures in a fresh checkout.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-if [[ -e sast/artifacts/demo-before || -e dast/artifacts/compare ]]; then
+if [[ -e sast/artifacts/demo-before || -e sast/artifacts/demo-exceeded || -e dast/artifacts/compare ]]; then
   echo 'Use a fresh checkout so existing results are preserved.' >&2
   exit 1
 fi

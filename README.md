@@ -12,6 +12,14 @@
 | Review new warnings between revisions | [SAST Sentinel](sast/) · Python | SARIF, policy decisions and a searchable HTML report |
 | Compare input sets on the same local build | [DAST Workbench](dast/) · Go | A terminal dashboard, run summaries and logs |
 
+## Explore the dashboard
+
+[Start the React dashboard](frontend/) · [How metrics are calculated](frontend/README.md#what-the-numbers-mean) · [Integration tests](https://github.com/moneyflipin/appsec-workbench/actions/workflows/integration.yml)
+
+![Local dashboard showing synthetic run history](docs/dashboard.png)
+
+Import saved runs, filter by project and inspect the underlying counts. The screenshot uses demo data.
+
 ## Open a report in under a minute
 
 With Git and Python 3.11+ installed, run the following in a terminal. The demo reads a synthetic saved run and needs no analyzers.

@@ -134,3 +134,21 @@ class ApiTests(unittest.TestCase):
         report["policies"]["thresholds"]["counts"]["warning"] = 44
         self.assertEqual(self.client.post(URL, json=report).status_code, 422)
         self.assertEqual(self.client.post(URL, json={**SAST, "exit_code": 0}).status_code, 422)
+
+    def test_reimport_upgrades_legacy_metrics_in_place(self):
+        import sqlite3
+        from contextlib import closing
+
+        first = self.client.post(URL, json=SAST).json()
+        legacy = first["summary"]
+        legacy["policies"].pop("thresholds")
+        legacy["policies"].pop("comparison")
+        with closing(sqlite3.connect(self.path)) as db, db:
+            db.execute("UPDATE runs SET summary=? WHERE id=?", (json.dumps(legacy), first["id"]))
+        self.assertNotIn("comparison", self.client.get(RUNS).json()["items"][0]["summary"]["policies"])
+        restored = self.client.post(URL, json=SAST)
+        self.assertEqual(restored.status_code, 200)
+        self.assertEqual(restored.json()["id"], first["id"])
+        self.assertEqual(restored.json()["imported_at"], first["imported_at"])
+        self.assertEqual(restored.json()["summary"]["policies"]["comparison"]["new"], 1)
+        self.assertEqual(self.client.get(RUNS).json()["total"], 1)
