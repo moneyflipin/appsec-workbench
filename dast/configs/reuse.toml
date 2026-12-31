@@ -1,0 +1,8 @@
+work_dir = "../examples/demo"
+output_dir = "../artifacts/reuse"
+build_command = "afl-clang-fast -O1 -Wall -Wextra check.c -o check"
+[fuzzing]
+command = ["./check", "@@"]
+input = "../examples/demo/input"
+duration_seconds = 5
+reuse_corpus = true

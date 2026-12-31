@@ -1,0 +1,9 @@
+work_dir = "../examples/demo"
+output_dir = "../artifacts/idle"
+build_command = "afl-clang-fast -O1 -Wall -Wextra check.c -o check"
+[fuzzing]
+command = ["./check", "@@"]
+input = "../examples/demo/input"
+dictionary = "../examples/demo/dictionary.dict"
+duration_seconds = 15
+coverage_idle_seconds = 3

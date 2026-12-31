@@ -1,0 +1,30 @@
+name: Tests
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  sentinel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: sast
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests -v
+      - run: for cfg in examples/configs/*.toml; do python3 -m sast_project validate "$cfg" || exit 1; done
+  workbench:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: dast
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: go test -v ./...
+      - run: go vet ./...
+      - run: go build -o "$RUNNER_TEMP/workbench" . && "$RUNNER_TEMP/workbench" --help

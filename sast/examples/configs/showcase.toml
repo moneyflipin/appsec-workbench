@@ -1,0 +1,52 @@
+# Both analyzers + all three policies + incremental analysis + terminal theme.
+language = "C"
+work_dir = "../demo/after"
+output_dir = "../../artifacts/showcase"
+build_command = """
+make clean
+make -j2
+"""
+
+[execution]
+parallel = true
+
+[sast]
+scanners = ["cppcheck", "clangsa"]
+
+[sast.scanner_options.cppcheck]
+timeout = 60
+paths = ["."]
+enable = ["warning", "performance"]
+jobs = 2
+cache_dir = "../../.work/cache/showcase"
+standard = "c11"
+include_dirs = []
+defines = []
+undefines = []
+extra_args = []
+
+[sast.scanner_options.clangsa]
+timeout = 60
+extra_args = []
+
+[sast.comparison]
+previous_sarif = "../../artifacts/demo-before/cppcheck/report.sarif"
+previous_work_dir = "../demo/before"
+
+[sast.suppression]
+exclude_paths = ["vendor/"]
+
+[sast.thresholds]
+error = 2
+warning = 0
+
+[ui]
+theme = "ocean"
+color = "auto"
+unicode = true
+banner = true
+progress = true
+max_findings = 8
+
+[reporting]
+html = true

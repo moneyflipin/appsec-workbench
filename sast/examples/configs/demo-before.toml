@@ -1,0 +1,11 @@
+language = "C"
+work_dir = "../demo/before"
+output_dir = "../../artifacts/demo-before"
+
+[sast]
+scanners = ["cppcheck"]
+
+[sast.scanner_options.cppcheck]
+timeout = 60
+paths = ["."]
+enable = ["warning"]

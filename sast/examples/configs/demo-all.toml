@@ -1,0 +1,22 @@
+language = "C"
+work_dir = "../demo/after"
+output_dir = "../../artifacts/demo-all"
+
+[sast]
+scanners = ["cppcheck"]
+
+[sast.scanner_options.cppcheck]
+timeout = 60
+paths = ["."]
+enable = ["warning"]
+
+[sast.comparison]
+previous_sarif = "../../artifacts/demo-before/cppcheck/report.sarif"
+previous_work_dir = "../demo/before"
+
+[sast.suppression]
+exclude_paths = ["vendor/"]
+
+[sast.thresholds]
+error = 2
+warning = 0
