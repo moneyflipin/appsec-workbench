@@ -10,6 +10,9 @@ fi
   cd sast
   python3 -m sast_project scan examples/configs/demo-before.toml --plain
   python3 -m sast_project report artifacts/demo-before --html artifacts/demo-before/preview.html
+  code=0
+  python3 -m sast_project scan examples/configs/demo-exceeded.toml --plain || code=$?
+  test "$code" = 1
 )
 (
   cd dast

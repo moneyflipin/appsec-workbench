@@ -20,6 +20,15 @@ def main():
     assert int(workbench["fuzzer_stats"]["execs_done"]) > 0
     for stage in ("build", "fuzzing"):
         assert (dast.parent / "screenshots" / f"{stage}.png").read_bytes().startswith(b"\x89PNG")
+    after = Path("sast/artifacts/demo-exceeded")
+    changed = json.loads((after / "summary.json").read_text())
+    new_items = json.loads((after / "suppression.json").read_text())
+    diff = changed["policies"]["comparison"]
+    assert diff["resolved"] >= 1 and diff["new"] >= 1
+    assert diff["unchanged"] + diff["resolved"] == len(findings)
+    assert diff["unchanged"] + diff["new"] == len(new_items["active"]) + len(new_items["suppressed"])
+    assert len(new_items["suppressed"]) == 1
+    assert changed["exit_code"] == 1 and changed["policies"]["thresholds"]["passed"] is False
     with TemporaryDirectory() as tmp, TestClient(
         create_app(Path(tmp) / "check.db"), base_url="http://localhost"
     ) as client:
