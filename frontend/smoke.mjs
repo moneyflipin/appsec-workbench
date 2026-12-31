@@ -6,6 +6,31 @@ import { spawn } from "node:child_process";
 import assert from "node:assert/strict";
 import { stats } from "./src/data.ts";
 
+import { parse, compare } from "./src/readers.ts";
+
+const header = "# relative_time,total_execs,edges_found,execs_per_sec\n";
+assert.deepEqual(parse(header + "2,3,1,1.5\n2,4,2,2").points, [
+  { seconds: 2, execs: 4, edges: 2, rate: 2 },
+]);
+for (const data of ["", "2,3,1,1\n1,4,1,1", "2,3,1,1\n3,2,1,1", "1,NaN,2,3"])
+  assert.throws(() => parse(header + data));
+const sample = parse(
+  readFileSync("../sast/examples/saved/cppcheck/report.sarif", "utf8"),
+);
+const twice = { ...sample, rows: sample.rows.concat(sample.rows) };
+for (const [a, b, status] of [
+  [twice, sample, "resolved"],
+  [sample, twice, "new"],
+]) {
+  const diff = compare(a, b);
+  for (const name of ["unchanged", status])
+    assert.equal(
+      diff.rows.filter((r) => r.status === name).length,
+      sample.rows.length,
+    );
+}
+assert.throws(() => compare(sample, { ...sample, tools: ["different"] }));
+
 const real = process.argv.includes("--real");
 const temp = mkdtempSync(join(tmpdir(), "workbench-test-"));
 const url = "http://127.0.0.1:18786";
@@ -83,6 +108,71 @@ try {
     : "../backend/examples/dast.json";
   const a = json(sast),
     b = json(dast);
+  await click("Reports");
+  const requests = [];
+  const track = (req) => requests.push(req.url());
+  page.on("request", track);
+  const openA = (f) => $('[aria-label="File A"]').setInputFiles(f);
+  const openB = (f) => $('[aria-label="File B"]').setInputFiles(f);
+  const report = sast.replace("summary.json", "cppcheck/report.sarif");
+  const total = json(report).runs.reduce(
+    (sum, r) => sum + (r.results?.length ?? 0),
+    0,
+  );
+  await openA(real ? report.replace("demo-exceeded", "demo-before") : report);
+  const count = $("[data-testid=finding-count]");
+  await count.waitFor();
+  if (real) {
+    await openB(report);
+    const expected = json(sast.replace("summary.json", "comparison.json"));
+    for (const group of ["new", "resolved", "unchanged"]) {
+      await $(`[data-group=${group}]`).click();
+      assert.equal(await $(".findingRow").count(), expected[group].length);
+    }
+  } else assert.equal(await count.innerText(), `${total} / ${total}`);
+  await openA(sast.replace("summary.json", "suppression.json"));
+  await $("[data-group=active]").click();
+  assert.equal(await $(".findingRow").count(), a.policies.suppression.active);
+  await $('[aria-label="Search findings"]').fill("no-such-finding-123");
+  assert.equal(await $(".findingRow").count(), 0);
+  await openA(dast);
+  const counters = $("[data-metric=execs] b");
+  assert.equal(
+    await counters.first().innerText(),
+    b.fuzzer_stats?.execs_done ?? "—",
+  );
+  await openB(dast);
+  await page.waitForFunction(
+    () => document.querySelector('[aria-label="File B"]')?.disabled === false,
+  );
+  assert.equal(
+    await counters.last().innerText(),
+    b.fuzzer_stats?.execs_done == null ? "—" : "0",
+  );
+  if (real) {
+    const plot = dast.replace("summary.json", "out/default/plot_data");
+    const lines = readFileSync(plot, "utf8").trim().split(/\r?\n/);
+    const fields = lines[0].split(",").map((x) => x.trim());
+    await openA(plot);
+    if (lines.length > 1) {
+      await click("Executions");
+      assert.equal(
+        await $("[data-testid=value]").innerText(),
+        lines.at(-1).split(",")[fields.indexOf("total_execs")].trim(),
+      );
+    } else await $(".reports [role=alert]").waitFor();
+  }
+  await openA({
+    name: "broken.json",
+    mimeType: "application/json",
+    buffer: Buffer.from("{"),
+  });
+  await $(".reports [role=alert]").waitFor();
+  assert.equal(await $(".reports > section").count(), 1);
+  page.off("request", track);
+  assert.deepEqual(requests, []);
+  await click("Overview");
+  console.log("Report checks passed including local-only file access");
   for (const file of [sast, dast, dast]) {
     await click("Import");
     await $("form input[name=project]").fill("fixture");

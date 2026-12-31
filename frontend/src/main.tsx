@@ -1,3 +1,4 @@
+import { Reports } from "./Reports";
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -11,6 +12,7 @@ import {
   CircleAlert,
   Database,
   FileUp,
+  FileSearch,
   FlaskConical,
   History,
   Layers,
@@ -50,6 +52,7 @@ function App() {
     [error, setError] = useState(""),
     [sending, send] = useState(false);
   const modal = useRef<HTMLDialogElement>(null);
+  const [reports, setReports] = useState(false);
   const [day, setDay] = useState("");
   const names = {
     completed: t("Completed", "Завершено"),
@@ -232,8 +235,9 @@ function App() {
             {[LayoutDashboard, History].map((Icon, i) => (
               <button
                 key={i}
-                className={past === !!i ? "selected" : ""}
+                className={!reports && past === !!i ? "selected" : ""}
                 onClick={() => {
+                  setReports(false);
                   setPast(!!i);
                   reset();
                 }}
@@ -242,6 +246,13 @@ function App() {
                 {i ? t("History", "История") : t("Overview", "Обзор")}
               </button>
             ))}
+            <button
+              className={reports ? "selected" : ""}
+              onClick={() => setReports(true)}
+            >
+              <FileSearch />
+              {t("Reports", "Отчёты")}
+            </button>
           </div>
           <div className="right">
             <button onClick={() => setRu(!ru)}>{ru ? "EN" : "RU"}</button>
@@ -255,383 +266,404 @@ function App() {
         </nav>
       </header>
       <main>
-        <div className="top">
-          <div>
-            <div className="eyebrow">
-              <span className={sample ? "demo" : ""} />
-              {sample
-                ? t("Synthetic demo", "Демонстрационные данные")
-                : t("Local database", "Локальная база")}
-            </div>
-            <h1>{pageLabel}</h1>
-          </div>
-          <div className="controls">
-            <div className="switch">
-              <button aria-pressed={!sample} onClick={() => switchMode(false)}>
-                <Database />
-                {t("Local", "База")}
-              </button>
-              <button aria-pressed={sample} onClick={() => switchMode(true)}>
-                {t("Demo", "Демо")}
-              </button>
-            </div>
-            <button className="primary" onClick={() => open(null)}>
-              <FileUp />
-              {t("Import", "Импорт")}
-            </button>
-          </div>
-        </div>
-        {notification && <p role="status">{notification}</p>}
-        {!sample && (busy || problem || !rows.length) ? (
-          <section className="empty">
-            <Database size={35} />
-            <h2>
-              {busy
-                ? t("Loading…", "Загрузка…")
-                : problem
-                  ? t("Local API unavailable", "API недоступен")
-                  : t("Your first run", "Первая проверка")}
-            </h2>
-            <p>
-              {t(
-                "Import a saved summary.json or explore a demo without changing your database.",
-                "Загрузи summary.json или посмотри демо без записи в базу.",
-              )}
-            </p>
-            <button className="primary" onClick={() => switchMode(true)}>
-              {t("Explore demo", "Открыть демо")} <ArrowUpRight />
-            </button>
-            <button onClick={() => reload((v) => v + 1)}>
-              <RefreshCw />
-              {t("Refresh", "Обновить")}
-            </button>
-          </section>
+        {reports ? (
+          <Reports t={t} />
         ) : (
           <>
-            <div className="filters">
-              <select
-                aria-label="Project"
-                value={project}
-                onChange={(e) => {
-                  setProject(e.target.value);
-                  reset();
-                }}
-              >
-                <option value="">{t("All projects", "Все проекты")}</option>
-                {projects.map((p) => (
-                  <option key={p}>{p}</option>
-                ))}
-              </select>
-              <select
-                aria-label="Tool"
-                value={kind}
-                onChange={(e) => {
-                  setKind(e.target.value);
-                  reset();
-                }}
-              >
-                <option value="">{t("Both tools", "Оба инструмента")}</option>
-                <option value="sast">SAST</option>
-                <option value="dast">DAST</option>
-              </select>
-              {!sample && (
-                <button
-                  aria-label="Refresh"
-                  onClick={() => {
-                    reset();
-                    reload((v) => v + 1);
-                  }}
-                >
-                  <RefreshCw />
+            <div className="top">
+              <div>
+                <div className="eyebrow">
+                  <span className={sample ? "demo" : ""} />
+                  {sample
+                    ? t("Synthetic demo", "Демонстрационные данные")
+                    : t("Local database", "Локальная база")}
+                </div>
+                <h1>{pageLabel}</h1>
+              </div>
+              <div className="controls">
+                <div className="switch">
+                  <button
+                    aria-pressed={!sample}
+                    onClick={() => switchMode(false)}
+                  >
+                    <Database />
+                    {t("Local", "База")}
+                  </button>
+                  <button
+                    aria-pressed={sample}
+                    onClick={() => switchMode(true)}
+                  >
+                    {t("Demo", "Демо")}
+                  </button>
+                </div>
+                <button className="primary" onClick={() => open(null)}>
+                  <FileUp />
+                  {t("Import", "Импорт")}
                 </button>
-              )}
+              </div>
             </div>
-            {!past && (
+            {notification && <p role="status">{notification}</p>}
+            {!sample && (busy || problem || !rows.length) ? (
+              <section className="empty">
+                <Database size={35} />
+                <h2>
+                  {busy
+                    ? t("Loading…", "Загрузка…")
+                    : problem
+                      ? t("Local API unavailable", "API недоступен")
+                      : t("Your first run", "Первая проверка")}
+                </h2>
+                <p>
+                  {t(
+                    "Import a saved summary.json or explore a demo without changing your database.",
+                    "Загрузи summary.json или посмотри демо без записи в базу.",
+                  )}
+                </p>
+                <button className="primary" onClick={() => switchMode(true)}>
+                  {t("Explore demo", "Открыть демо")} <ArrowUpRight />
+                </button>
+                <button onClick={() => reload((v) => v + 1)}>
+                  <RefreshCw />
+                  {t("Refresh", "Обновить")}
+                </button>
+              </section>
+            ) : (
               <>
-                <div className="cards">
-                  {cards.map(([Icon, title, value, hint]) => (
-                    <section key={title}>
-                      <div className="label">
-                        <Icon />
-                        {title}
-                      </div>
-                      <b>{value}</b>
-                      <small>{hint}</small>
-                    </section>
-                  ))}
+                <div className="filters">
+                  <select
+                    aria-label="Project"
+                    value={project}
+                    onChange={(e) => {
+                      setProject(e.target.value);
+                      reset();
+                    }}
+                  >
+                    <option value="">{t("All projects", "Все проекты")}</option>
+                    {projects.map((p) => (
+                      <option key={p}>{p}</option>
+                    ))}
+                  </select>
+                  <select
+                    aria-label="Tool"
+                    value={kind}
+                    onChange={(e) => {
+                      setKind(e.target.value);
+                      reset();
+                    }}
+                  >
+                    <option value="">
+                      {t("Both tools", "Оба инструмента")}
+                    </option>
+                    <option value="sast">SAST</option>
+                    <option value="dast">DAST</option>
+                  </select>
+                  {!sample && (
+                    <button
+                      aria-label="Refresh"
+                      onClick={() => {
+                        reset();
+                        reload((v) => v + 1);
+                      }}
+                    >
+                      <RefreshCw />
+                    </button>
+                  )}
                 </div>
-                <div className="charts">
-                  <section>
-                    <div className="row">
-                      <h2>{t("Run activity", "Активность")}</h2>
-                      <small>
-                        <i />
-                        SAST　
-                        <i className="purple" />
-                        DAST
-                      </small>
+                {!past && (
+                  <>
+                    <div className="cards">
+                      {cards.map(([Icon, title, value, hint]) => (
+                        <section key={title}>
+                          <div className="label">
+                            <Icon />
+                            {title}
+                          </div>
+                          <b>{value}</b>
+                          <small>{hint}</small>
+                        </section>
+                      ))}
                     </div>
-                    <small>
-                      {t(
-                        "Last 14 import dates · UTC",
-                        "Последние 14 дат импорта · UTC",
-                      )}
-                    </small>
-                    <div className="plot">
-                      {dates.map(([d, v]) => (
-                        <button
-                          key={d}
-                          title={d + " · SAST " + v[0] + " · DAST " + v[1]}
-                          aria-pressed={day === d}
-                          onClick={() => {
-                            reset();
-                            setDay(day === d ? "" : d);
-                          }}
-                        >
-                          <em>{v[0] + v[1]}</em>
-                          <span
-                            className="purple"
-                            style={{ height: (105 * v[1]) / peak }}
-                          />
-                          <span style={{ height: (105 * v[0]) / peak }} />
+                    <div className="charts">
+                      <section>
+                        <div className="row">
+                          <h2>{t("Run activity", "Активность")}</h2>
                           <small>
-                            {d.slice(-2)}.{d.slice(5, 7)}
+                            <i />
+                            SAST　
+                            <i className="purple" />
+                            DAST
                           </small>
-                        </button>
-                      ))}
-                    </div>
-                    <div className="means">
-                      {summary.timings.map((m) => (
-                        <small key={m.tool}>
-                          {t("Mean", "Среднее")} {m.tool.toUpperCase()} ·{" "}
-                          {m.mean === null
-                            ? "—"
-                            : m.mean.toFixed(2) +
-                              " " +
-                              t("s", "с") +
-                              " (n=" +
-                              m.count +
-                              ")"}
-                        </small>
-                      ))}
-                    </div>
-                  </section>
-                  <section>
-                    <h2>{t("Outcomes", "Результаты")}</h2>
-                    <div className="donut">
-                      <svg viewBox="0 0 120 120" aria-hidden="true">
-                        {summary.distribution.map((v, i, a) => (
-                          <circle
-                            key={i}
-                            cx="60"
-                            cy="60"
-                            r="51"
-                            fill="none"
-                            stroke={colors[i]}
-                            strokeWidth="12"
-                            pathLength={filtered.length || 1}
-                            strokeDasharray={v + " " + (filtered.length || 1)}
-                            strokeDashoffset={
-                              -a.slice(0, i).reduce((x, y) => x + y, 0)
-                            }
-                            transform="rotate(-90 60 60)"
-                          />
-                        ))}
-                        <text x="60" y="67" textAnchor="middle">
-                          {filtered.length}
-                        </text>
-                      </svg>
-                      <div>
-                        {outcomes.map((o, i) => (
-                          <button
-                            key={o}
-                            aria-pressed={outcome === o}
-                            onClick={() => {
-                              reset();
-                              setOutcome(outcome === o ? "" : o);
-                            }}
-                          >
-                            <i style={{ background: colors[i] }} />
-                            {names[o]}
-                            <strong>{summary.distribution[i]}</strong>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  </section>
-                </div>
-                {latest && (
-                  <section className="snapshot">
-                    <div className="row">
-                      <h2>
-                        {t("Latest SAST result", "Последний результат SAST")}
-                      </h2>
-                      <button onClick={() => open(latest)}>
-                        {latest.project} · #{latest.id} <ArrowUpRight />
-                      </button>
-                    </div>
-                    <div className="metrics">
-                      {[
-                        [
-                          t("Active", "Активные"),
-                          latest.summary.policies?.suppression?.active,
-                        ],
-                        [t("Errors", "Ошибки"), counts?.error],
-                        [t("Warnings", "Предупреждения"), counts?.warning],
-                        [t("Notes", "Заметки"), counts?.note],
-                        [t("New", "Новые"), comparison?.new],
-                        [t("Resolved", "Устранены"), comparison?.resolved],
-                      ].map(([label, value]) => (
-                        <div key={label}>
-                          <small>{label}</small>
-                          <strong>{value ?? "—"}</strong>
                         </div>
-                      ))}
-                    </div>
-                    {series.length > 1 &&
-                      (project || projects.length === 1) && (
-                        <>
-                          <small>
-                            {t(
-                              "Active findings · click a run to inspect",
-                              "Активные замечания · выбери запуск для просмотра",
-                            )}
-                          </small>
-                          <div className="plot trend">
-                            {series.map((r) => (
+                        <small>
+                          {t(
+                            "Last 14 import dates · UTC",
+                            "Последние 14 дат импорта · UTC",
+                          )}
+                        </small>
+                        <div className="plot">
+                          {dates.map(([d, v]) => (
+                            <button
+                              key={d}
+                              title={d + " · SAST " + v[0] + " · DAST " + v[1]}
+                              aria-pressed={day === d}
+                              onClick={() => {
+                                reset();
+                                setDay(day === d ? "" : d);
+                              }}
+                            >
+                              <em>{v[0] + v[1]}</em>
+                              <span
+                                className="purple"
+                                style={{ height: (105 * v[1]) / peak }}
+                              />
+                              <span style={{ height: (105 * v[0]) / peak }} />
+                              <small>
+                                {d.slice(-2)}.{d.slice(5, 7)}
+                              </small>
+                            </button>
+                          ))}
+                        </div>
+                        <div className="means">
+                          {summary.timings.map((m) => (
+                            <small key={m.tool}>
+                              {t("Mean", "Среднее")} {m.tool.toUpperCase()} ·{" "}
+                              {m.mean === null
+                                ? "—"
+                                : m.mean.toFixed(2) +
+                                  " " +
+                                  t("s", "с") +
+                                  " (n=" +
+                                  m.count +
+                                  ")"}
+                            </small>
+                          ))}
+                        </div>
+                      </section>
+                      <section>
+                        <h2>{t("Outcomes", "Результаты")}</h2>
+                        <div className="donut">
+                          <svg viewBox="0 0 120 120" aria-hidden="true">
+                            {summary.distribution.map((v, i, a) => (
+                              <circle
+                                key={i}
+                                cx="60"
+                                cy="60"
+                                r="51"
+                                fill="none"
+                                stroke={colors[i]}
+                                strokeWidth="12"
+                                pathLength={filtered.length || 1}
+                                strokeDasharray={
+                                  v + " " + (filtered.length || 1)
+                                }
+                                strokeDashoffset={
+                                  -a.slice(0, i).reduce((x, y) => x + y, 0)
+                                }
+                                transform="rotate(-90 60 60)"
+                              />
+                            ))}
+                            <text x="60" y="67" textAnchor="middle">
+                              {filtered.length}
+                            </text>
+                          </svg>
+                          <div>
+                            {outcomes.map((o, i) => (
                               <button
-                                key={r.id}
-                                onClick={() => open(r)}
-                                title={"#" + r.id}
+                                key={o}
+                                aria-pressed={outcome === o}
+                                onClick={() => {
+                                  reset();
+                                  setOutcome(outcome === o ? "" : o);
+                                }}
                               >
-                                <em>
-                                  {r.summary.policies?.suppression?.active}
-                                </em>
-                                <span
-                                  style={{
-                                    height: Math.max(
-                                      1,
-                                      (56 *
-                                        r.summary.policies!.suppression!
-                                          .active!) /
-                                        high,
-                                    ),
-                                  }}
-                                />
-                                <small>#{r.id}</small>
+                                <i style={{ background: colors[i] }} />
+                                {names[o]}
+                                <strong>{summary.distribution[i]}</strong>
                               </button>
                             ))}
                           </div>
-                        </>
-                      )}
-                  </section>
+                        </div>
+                      </section>
+                    </div>
+                    {latest && (
+                      <section className="snapshot">
+                        <div className="row">
+                          <h2>
+                            {t(
+                              "Latest SAST result",
+                              "Последний результат SAST",
+                            )}
+                          </h2>
+                          <button onClick={() => open(latest)}>
+                            {latest.project} · #{latest.id} <ArrowUpRight />
+                          </button>
+                        </div>
+                        <div className="metrics">
+                          {[
+                            [
+                              t("Active", "Активные"),
+                              latest.summary.policies?.suppression?.active,
+                            ],
+                            [t("Errors", "Ошибки"), counts?.error],
+                            [t("Warnings", "Предупреждения"), counts?.warning],
+                            [t("Notes", "Заметки"), counts?.note],
+                            [t("New", "Новые"), comparison?.new],
+                            [t("Resolved", "Устранены"), comparison?.resolved],
+                          ].map(([label, value]) => (
+                            <div key={label}>
+                              <small>{label}</small>
+                              <strong>{value ?? "—"}</strong>
+                            </div>
+                          ))}
+                        </div>
+                        {series.length > 1 &&
+                          (project || projects.length === 1) && (
+                            <>
+                              <small>
+                                {t(
+                                  "Active findings · click a run to inspect",
+                                  "Активные замечания · выбери запуск для просмотра",
+                                )}
+                              </small>
+                              <div className="plot trend">
+                                {series.map((r) => (
+                                  <button
+                                    key={r.id}
+                                    onClick={() => open(r)}
+                                    title={"#" + r.id}
+                                  >
+                                    <em>
+                                      {r.summary.policies?.suppression?.active}
+                                    </em>
+                                    <span
+                                      style={{
+                                        height: Math.max(
+                                          1,
+                                          (56 *
+                                            r.summary.policies!.suppression!
+                                              .active!) /
+                                            high,
+                                        ),
+                                      }}
+                                    />
+                                    <small>#{r.id}</small>
+                                  </button>
+                                ))}
+                              </div>
+                            </>
+                          )}
+                      </section>
+                    )}
+                  </>
                 )}
+                <section className="table">
+                  <div className="row">
+                    <h2>
+                      {past
+                        ? t("All runs", "Все запуски")
+                        : t("Recent runs", "Последние запуски")}{" "}
+                      <small>{visible.length}</small>
+                    </h2>
+                    <div className="filters">
+                      {day && (
+                        <button
+                          onClick={() => {
+                            setDay("");
+                            setPage(0);
+                          }}
+                        >
+                          {day}
+                          <X />
+                        </button>
+                      )}
+                      <label>
+                        <Search />
+                        <input
+                          placeholder={t("Project or #ID", "Проект или #ID")}
+                          value={search}
+                          onChange={(e) => {
+                            setSearch(e.target.value);
+                            setPage(0);
+                          }}
+                        />
+                      </label>
+                      <select
+                        aria-label="Outcome"
+                        value={outcome}
+                        onChange={(e) => {
+                          setOutcome(e.target.value);
+                          setPage(0);
+                        }}
+                      >
+                        <option value="">
+                          {t("Any outcome", "Все статусы")}
+                        </option>
+                        {outcomes.map((o) => (
+                          <option key={o} value={o}>
+                            {names[o]}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                  <div className="grid head">
+                    <span>{t("Project", "Проект")}</span>
+                    <span>{t("Tool", "Тип")}</span>
+                    <span>{t("Outcome", "Результат")}</span>
+                    <span>{t("Duration", "Время")}</span>
+                    <span>{t("Imported", "Импорт")} UTC</span>
+                    <span />
+                  </div>
+                  {visible.slice(page * size, (page + 1) * size).map((r) => (
+                    <button
+                      className="grid entry"
+                      key={r.id}
+                      onClick={() => open(r)}
+                    >
+                      <span>
+                        <small>#{r.id}</small> {r.project}
+                      </span>
+                      <span className={r.kind}>
+                        {r.kind === "sast" ? <Braces /> : <FlaskConical />}
+                        {r.kind.toUpperCase()}
+                      </span>
+                      <span className={r.outcome}>{names[r.outcome]}</span>
+                      <span>
+                        {r.summary.duration_seconds.toFixed(2)} {t("s", "с")}
+                      </span>
+                      <span>{date(r)}</span>
+                      <ChevronRight />
+                    </button>
+                  ))}
+                  {!visible.length && (
+                    <p>{t("No matching runs", "Нет совпадений")}</p>
+                  )}
+                  {visible.length > size && (
+                    <div className="pager">
+                      <button
+                        aria-label="Previous"
+                        disabled={!page}
+                        onClick={() => setPage(page - 1)}
+                      >
+                        <ChevronLeft />
+                      </button>
+                      {page + 1} / {Math.ceil(visible.length / size)}
+                      <button
+                        aria-label="Next"
+                        disabled={(page + 1) * size >= visible.length}
+                        onClick={() => setPage(page + 1)}
+                      >
+                        <ChevronRight />
+                      </button>
+                    </div>
+                  )}
+                </section>
               </>
             )}
-            <section className="table">
-              <div className="row">
-                <h2>
-                  {past
-                    ? t("All runs", "Все запуски")
-                    : t("Recent runs", "Последние запуски")}{" "}
-                  <small>{visible.length}</small>
-                </h2>
-                <div className="filters">
-                  {day && (
-                    <button
-                      onClick={() => {
-                        setDay("");
-                        setPage(0);
-                      }}
-                    >
-                      {day}
-                      <X />
-                    </button>
-                  )}
-                  <label>
-                    <Search />
-                    <input
-                      placeholder={t("Project or #ID", "Проект или #ID")}
-                      value={search}
-                      onChange={(e) => {
-                        setSearch(e.target.value);
-                        setPage(0);
-                      }}
-                    />
-                  </label>
-                  <select
-                    aria-label="Outcome"
-                    value={outcome}
-                    onChange={(e) => {
-                      setOutcome(e.target.value);
-                      setPage(0);
-                    }}
-                  >
-                    <option value="">{t("Any outcome", "Все статусы")}</option>
-                    {outcomes.map((o) => (
-                      <option key={o} value={o}>
-                        {names[o]}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-              <div className="grid head">
-                <span>{t("Project", "Проект")}</span>
-                <span>{t("Tool", "Тип")}</span>
-                <span>{t("Outcome", "Результат")}</span>
-                <span>{t("Duration", "Время")}</span>
-                <span>{t("Imported", "Импорт")} UTC</span>
-                <span />
-              </div>
-              {visible.slice(page * size, (page + 1) * size).map((r) => (
-                <button
-                  className="grid entry"
-                  key={r.id}
-                  onClick={() => open(r)}
-                >
-                  <span>
-                    <small>#{r.id}</small> {r.project}
-                  </span>
-                  <span className={r.kind}>
-                    {r.kind === "sast" ? <Braces /> : <FlaskConical />}
-                    {r.kind.toUpperCase()}
-                  </span>
-                  <span className={r.outcome}>{names[r.outcome]}</span>
-                  <span>
-                    {r.summary.duration_seconds.toFixed(2)} {t("s", "с")}
-                  </span>
-                  <span>{date(r)}</span>
-                  <ChevronRight />
-                </button>
-              ))}
-              {!visible.length && (
-                <p>{t("No matching runs", "Нет совпадений")}</p>
-              )}
-              {visible.length > size && (
-                <div className="pager">
-                  <button
-                    aria-label="Previous"
-                    disabled={!page}
-                    onClick={() => setPage(page - 1)}
-                  >
-                    <ChevronLeft />
-                  </button>
-                  {page + 1} / {Math.ceil(visible.length / size)}
-                  <button
-                    aria-label="Next"
-                    disabled={(page + 1) * size >= visible.length}
-                    onClick={() => setPage(page + 1)}
-                  >
-                    <ChevronRight />
-                  </button>
-                </div>
-              )}
-            </section>
           </>
         )}
         <footer>
-          <Activity /> AppSec Workbench · v0.3.0{" "}
+          <Activity /> AppSec Workbench · v0.4.0{" "}
           <a href="/docs">
             API <ArrowUpRight />
           </a>

@@ -48,7 +48,7 @@ def create_app(database=None):
         storage.initialize(path)
         yield
 
-    app = FastAPI(title="AppSec Workbench", version="0.3.0", lifespan=lifespan,
+    app = FastAPI(title="AppSec Workbench", version="0.4.0", lifespan=lifespan,
                   description="Import completed local summaries. No scans are started.",
                   redoc_url=None)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])

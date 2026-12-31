@@ -45,3 +45,18 @@ PYTHON="$PWD/.venv/bin/python" npm --prefix frontend test
 ```
 
 [Integration CI](../.github/workflows/integration.yml) runs the shipped C examples in a clean environment and checks the generated summaries through the API and browser. It validates normal classifier execution and telemetry, not crash detection or performance. The browser suite also tests pagination, duplicate imports, missing values, navigation and responsive layouts.
+
+## Local reports
+
+Select **Reports → Open file A**. Try the [saved SARIF](../sast/examples/saved/cppcheck/report.sarif) or [suppression report](../sast/examples/saved/suppression.json). Each file can be up to 10 MiB. This view reads files in memory, sends no report data to the API and clears the selection when you leave. Use **Import** separately to save a summary in history.
+
+| File A | What to check | Optional file B |
+| --- | --- | --- |
+| SARIF 2.1.0 | Search messages, rules and paths across runs. Filter by severity. | A second SARIF with the same set of driver names. |
+| Sentinel suppression.json or comparison.json | Filter by the recorded status. | — |
+| DAST summary.json | Inspect duration, input count and final counters. Missing values appear as a dash. | Another summary. B − A is shown only for successful runs in the same mode. |
+| AFL++ plot_data | Inspect edges, total executions or executions per second at each recorded time. | — |
+
+SARIF matching uses the driver name, rule, exact first location URI and start line. Repeated entries count separately. Moving a line or changing path prefixes can produce a resolved and a new entry. Use consistent paths and review the messages before claiming a fix.
+
+For AFL++, the last sample in each second wins. A single time point shows the measured value only. The reader rejects decreasing times or execution counts and accepts at most 100,000 samples. A delta between two summaries describes those runs only. Check the target, build and duration before interpreting it.
