@@ -27,6 +27,10 @@ Open **preview.html** in a browser. Select **suppressed** to isolate the vendor 
 > [!NOTE]
 > The sample intentionally shows **Gate failed**. The saved run had one error against a limit of zero. Exporting the report itself succeeds.
 
+## Keep a local history
+
+The optional [FastAPI service](backend/) imports SAST and DAST summaries into SQLite. Filter by project, tool and outcome, or inspect a single run in Swagger UI. Try the two synthetic examples without installing either analyzer. Keep this single-user API on localhost.
+
 ## Explore the examples
 
 - [Compare two revisions](sast/README.md#compare-two-revisions) with Cppcheck or inspect the [saved data](sast/examples/saved/).

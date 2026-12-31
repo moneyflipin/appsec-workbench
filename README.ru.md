@@ -26,6 +26,18 @@ python3 -m sast_project report examples/saved --html preview.html
 > [!NOTE]
 > В примере специально показан статус **Gate failed**. В сохранённом отчёте одна ошибка при допустимом количестве ноль. Сам экспорт завершается успешно.
 
+## История проверок на компьютере
+
+[Локальный API](backend/) сохраняет сводки SAST и DAST в SQLite. Можно выбрать проект, тип проверки и результат. В терминале из корня репозитория запусти сервер.
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r backend/requirements.txt
+.venv/bin/python -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
+```
+
+Открой [Swagger UI](http://127.0.0.1:8000/docs) или [загрузи два демонстрационных отчёта](backend/README.md#try-both-formats). Сервер рассчитан на одного пользователя и работает без авторизации. Не открывай порт для внешних подключений.
+
 ## Что попробовать дальше
 
 - [Сравнить две версии на C](sast/README.md#compare-two-revisions) или посмотреть [исходные данные отчёта](sast/examples/saved/).

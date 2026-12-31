@@ -20,3 +20,7 @@ bin/
 !/sast/examples/saved/cppcheck/report.sarif
 /sast/preview.html
 /sast/comparison.html
+*.db
+*.db-*
+*.sqlite
+*.sqlite3

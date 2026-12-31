@@ -1,0 +1,97 @@
+"""Allowlist report fields. Never interpret paths or commands from a saved run."""
+
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+Count = Annotated[int, Field(ge=0, le=2**63 - 1)]
+Duration = Annotated[float, Field(ge=0, le=1e10, allow_inf_nan=False)]
+Kind = Literal["sast", "dast"]
+Outcome = Literal["completed", "gate_failed", "error", "cancelled"]
+
+
+class Input(BaseModel):
+    model_config = ConfigDict(strict=True, extra="ignore")
+
+
+class Scanner(Input):
+    status: Literal["success", "failed", "cancelled", "timeout", "missing_program", "invalid_report"]
+    findings: Count | None = None
+
+
+class Suppression(Input):
+    status: Literal["success", "skipped"]
+    active: Count | None = None
+    suppressed: Count | None = None
+
+
+class Policies(Input):
+    suppression: Suppression | None = None
+
+
+class Sentinel(Input):
+    exit_code: Literal[0, 1, 2, 130]
+    duration_seconds: Duration
+    scanners: dict[Literal["cppcheck", "clangsa"], Scanner] = Field(min_length=1)
+    policies: Policies = Field(default_factory=Policies)
+
+    @model_validator(mode="before")
+    @classmethod
+    def check_format(cls, value):
+        if not isinstance(value, dict) or type(value.get("exit_code")) is not int or "mode" in value:
+            raise ValueError("Expected a finished Sentinel report")
+        return value
+
+    @model_validator(mode="after")
+    def check_counts(self):
+        policy = self.policies.suppression
+        if policy and policy.status == "success":
+            if policy.active is None or policy.suppressed is None:
+                raise ValueError("Missing suppression counts")
+            scanner = self.scanners.get("cppcheck")
+            if not scanner or scanner.findings != policy.active + policy.suppressed:
+                raise ValueError("Inconsistent Cppcheck counts")
+        return self
+
+    def outcome(self) -> Outcome:
+        return {0: "completed", 1: "gate_failed", 2: "error", 130: "cancelled"}[self.exit_code]
+
+
+class Workbench(Input):
+    status: Literal["ok", "error", "cancelled"]
+    mode: Literal["single", "corpus", "corpus-dictionary", "fuzz"]
+    duration_seconds: Duration
+    input_before: Count
+    input_used: Count
+    edges_at_stop: Count | None = None
+    stop_reason: Literal["duration_limit", "coverage_idle", "interrupted"] | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def check_format(cls, value):
+        if not isinstance(value, dict) or "scanners" in value or "exit_code" in value:
+            raise ValueError("Expected a Workbench report")
+        return value
+
+    def outcome(self) -> Outcome:
+        return "completed" if self.status == "ok" else self.status
+
+
+class Run(BaseModel):
+    id: int
+    project: str
+    kind: Kind
+    outcome: Outcome
+    imported_at: str
+    summary: Sentinel | Workbench
+
+
+class History(BaseModel):
+    total: int
+    items: list[Run]
+
+
+class Project(BaseModel):
+    name: str
+    runs: int
+    last_import: str
