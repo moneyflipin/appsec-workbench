@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="276" viewBox="0 0 1160 276" role="img">
+<title>SAST Sentinel</title>
+<defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#36506b"/></pattern>
+<linearGradient id="bg"><stop stop-color="#0b1321"/><stop offset="1" stop-color="#12273c"/></linearGradient></defs>
+<rect width="1160" height="276" rx="22" fill="url(#bg)"/>
+<rect x="630" width="530" height="276" rx="22" fill="url(#grid)"/>
+<g font-family="DejaVu Sans Mono,monospace" fill="#71d7ff" font-weight="bold">
+<path d="M50 54h33" stroke="#71d7ff" stroke-width="5"/><text x="99" y="61" font-size="18" letter-spacing="3">01   /   PYTHON 3.11+</text>
+<text x="46" y="150" font-size="60" font-family="DejaVu Sans,sans-serif" letter-spacing="-3" fill="#f3f8ff">SAST Sentinel</text>
+<text x="51" y="214" font-size="23" font-weight="normal" fill="#bbcee1">Cppcheck   ·   Clang   ·   SARIF</text><text x="714" y="54" font-size="17" letter-spacing="2">DEMO   /   4 FINDINGS</text><text x="714" y="108" font-size="20" fill="#e1edfa">Active</text><rect x="855" y="93" width="155" height="16" rx="6" fill="#263e56"/><rect x="855" y="93" width="153" height="16" rx="6" fill="#71d7ff"/><text x="1092" y="108" font-size="20" text-anchor="end">3</text><text x="714" y="160" font-size="20" fill="#e1edfa">Suppressed</text><rect x="855" y="145" width="155" height="16" rx="6" fill="#263e56"/><rect x="855" y="145" width="51" height="16" rx="6" fill="#71d7ff"/><text x="1092" y="160" font-size="20" text-anchor="end">1</text><text x="714" y="214" font-size="19" fill="#ffb577">1 error  /  limit 0</text></g></svg>

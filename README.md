@@ -1,30 +1,42 @@
-# AppSec Workbench
+![AppSec Workbench — static and dynamic testing for C](docs/overview.svg)
 
 [![Tests](https://github.com/moneyflipin/appsec-workbench/actions/workflows/tests.yml/badge.svg)](https://github.com/moneyflipin/appsec-workbench/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-65f2cd?style=flat-square)](LICENSE)
+[![Source preview](https://img.shields.io/badge/release-source_preview-ffb577?style=flat-square)](https://github.com/moneyflipin/appsec-workbench/releases)
+  **English** · [Русский](README.ru.md)
 
-Two local tools for C developers. **SAST Sentinel** compares static analysis reports across revisions. **DAST Workbench** records local AFL++ runs so you can compare test inputs and review what happened after a run ends.
+**What changed in my C code, and what happened when I tested it?** Use either tool independently. Reports stay on your machine.
 
-| Tool | Start here | Output |
+| If you want to… | Start with | What you get |
 | --- | --- | --- |
-| [SAST Sentinel](sast/) · Python 3.11+ | Compare two small C source trees with Cppcheck | SARIF, policy decisions and HTML reports |
-| [DAST Workbench](dast/) · Go 1.22+ on Linux | Inspect a terminal dashboard for a bundled line classifier | Run summaries, logs and terminal captures |
+| Review new warnings between revisions | [SAST Sentinel](sast/) · Python | SARIF, policy decisions and a searchable HTML report |
+| Compare input sets on the same local build | [DAST Workbench](dast/) · Go | A terminal dashboard, run summaries and logs |
 
-Each tool works independently. No hosted service or account is required. The dashboard uses Russian labels. See the [Russian quick start](README.ru.md).
+## Open a report in under a minute
 
-## Try it without installing analyzers
-
-From the repository root on Linux, validate the example configuration and run the test suites.
+With Git and Python 3.11+ installed, run the following in a terminal. The demo reads a synthetic saved run and needs no analyzers.
 
 ```sh
-(cd sast && python3 -m sast_project validate examples/configs/demo-before.toml)
-(cd sast && python3 -m unittest discover -s tests)
-(cd dast && go test ./... && go run . --help)
+git clone https://github.com/moneyflipin/appsec-workbench.git
+cd appsec-workbench/sast
+python3 -m sast_project report examples/saved --html preview.html
 ```
 
-Validation checks settings without building the C example. The unit tests use temporary directories and tool doubles. They do not measure analyzer accuracy or replace a full integration run.
+Open **preview.html** in a browser. Select **suppressed** to isolate the vendor warning. Press **Reset filters**, then search for `parser.c` to see which error failed the quality gate.
 
-## Before running a configuration
+> [!NOTE]
+> The sample intentionally shows **Gate failed**. The saved run had one error against a limit of zero. Exporting the report itself succeeds.
 
-Build commands execute with your permissions. Read the configuration and build files first. Use an isolated environment without credentials for unfamiliar code. Only test software you own or have permission to test. The sample C files include intentional diagnostics.
+## Explore the examples
 
-[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT license](LICENSE)
+- [Compare two revisions](sast/README.md#compare-two-revisions) with Cppcheck or inspect the [saved data](sast/examples/saved/).
+- [Open the dashboard](dast/README.md#open-the-dashboard) to review the three local test profiles.
+- [Check the test workflow](.github/workflows/tests.yml) for the exact commands used on Ubuntu.
+
+## Contribute
+
+A useful first contribution is a small example that reproduces a reporting or display problem. Follow the [contribution guide](CONTRIBUTING.md) and keep private logs out of public issues.
+
+**[Security policy](SECURITY.md) · [MIT license](LICENSE) · [Releases](https://github.com/moneyflipin/appsec-workbench/releases)**
+
+**Before running a scan**, review the configuration and build scripts. They run with your permissions. Only test projects you own or have permission to test.

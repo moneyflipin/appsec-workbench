@@ -18,3 +18,5 @@ bin/
 /dast/dast-project
 /dast/examples/demo/check
 !/sast/examples/saved/cppcheck/report.sarif
+/sast/preview.html
+/sast/comparison.html

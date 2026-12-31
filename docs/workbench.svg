@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="276" viewBox="0 0 1160 276" role="img">
+<title>DAST Workbench</title>
+<defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#36506b"/></pattern>
+<linearGradient id="bg"><stop stop-color="#0b1321"/><stop offset="1" stop-color="#12273c"/></linearGradient></defs>
+<rect width="1160" height="276" rx="22" fill="url(#bg)"/>
+<rect x="630" width="530" height="276" rx="22" fill="url(#grid)"/>
+<g font-family="DejaVu Sans Mono,monospace" fill="#ffb577" font-weight="bold">
+<path d="M50 54h33" stroke="#ffb577" stroke-width="5"/><text x="99" y="61" font-size="18" letter-spacing="3">02   /   GO 1.22+</text>
+<text x="46" y="150" font-size="60" font-family="DejaVu Sans,sans-serif" letter-spacing="-3" fill="#f3f8ff">DAST Workbench</text>
+<text x="51" y="214" font-size="23" font-weight="normal" fill="#bbcee1">Linux   ·   AFL++   ·   Terminal UI</text><text x="714" y="54" font-size="17" letter-spacing="2">DEMO   /   TIME LIMITS</text><text x="714" y="108" font-size="20" fill="#e1edfa">Compare</text><rect x="855" y="93" width="155" height="16" rx="6" fill="#263e56"/><rect x="855" y="93" width="51" height="16" rx="6" fill="#ffb577"/><text x="1092" y="108" font-size="20" text-anchor="end">5 s</text><text x="714" y="160" font-size="20" fill="#e1edfa">Reuse</text><rect x="855" y="145" width="155" height="16" rx="6" fill="#263e56"/><rect x="855" y="145" width="51" height="16" rx="6" fill="#ffb577"/><text x="1092" y="160" font-size="20" text-anchor="end">5 s</text><text x="714" y="212" font-size="20" fill="#e1edfa">Idle</text><rect x="855" y="197" width="155" height="16" rx="6" fill="#263e56"/><rect x="855" y="197" width="153" height="16" rx="6" fill="#ffb577"/><text x="1092" y="212" font-size="20" text-anchor="end">15 s</text></g></svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="276" viewBox="0 0 1160 276" role="img">
+<title>AppSec Workbench</title>
+<defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#36506b"/></pattern>
+<linearGradient id="bg"><stop stop-color="#0b1321"/><stop offset="1" stop-color="#12273c"/></linearGradient></defs>
+<rect width="1160" height="276" rx="22" fill="url(#bg)"/>
+<rect x="630" width="530" height="276" rx="22" fill="url(#grid)"/>
+<g font-family="DejaVu Sans Mono,monospace" fill="#65f2cd" font-weight="bold">
+<path d="M50 54h33" stroke="#65f2cd" stroke-width="5"/><text x="99" y="61" font-size="18" letter-spacing="3">C  /  LOCAL TESTING</text>
+<text x="46" y="150" font-size="60" font-family="DejaVu Sans,sans-serif" letter-spacing="-3" fill="#f3f8ff">AppSec Workbench</text>
+<text x="51" y="214" font-size="23" font-weight="normal" fill="#bbcee1">SAST Sentinel   +   DAST Workbench</text><g fill="none" stroke-width="4" stroke-linecap="round">
+<path d="M774 138H823Q844 138 844 117V94Q844 73 865 73H930" stroke="#71d7ff"/>
+<path d="M774 138H823Q844 138 844 159V182Q844 203 865 203H930" stroke="#ffb577"/>
+<rect x="690" y="96" width="84" height="84" rx="20" stroke="#65f2cd" fill="#102133"/>
+</g><text x="732" y="151" font-size="38" text-anchor="middle">C</text><rect x="930" y="41" width="164" height="64" rx="14" fill="#102133" stroke="#71d7ff" stroke-width="2"/><text x="1012" y="82" font-size="26" text-anchor="middle" fill="#71d7ff">SAST</text><rect x="930" y="171" width="164" height="64" rx="14" fill="#102133" stroke="#ffb577" stroke-width="2"/><text x="1012" y="212" font-size="26" text-anchor="middle" fill="#ffb577">DAST</text></g></svg>
