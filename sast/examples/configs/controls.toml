@@ -1,0 +1,12 @@
+language = "C"
+work_dir = "../controls"
+output_dir = "../../artifacts/controls"
+
+[sast]
+scanners = ["cppcheck"]
+
+[sast.scanner_options.cppcheck]
+timeout = 60
+paths = ["."]
+enable = ["warning"]
+jobs = 1

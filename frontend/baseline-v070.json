@@ -1,0 +1,13 @@
+{
+  "release": "v0.7.0",
+  "run": 53062839297,
+  "cases": [
+    ["before", "common.c", "arrayIndexOutOfBounds", true, true],
+    ["before", "sample.c", "invalidscanf", true, true],
+    ["before", "vendor/third_party.c", "nullPointer", true, true],
+    ["after", "common.c", "arrayIndexOutOfBounds", true, true],
+    ["after", "sample.c", "invalidscanf", false, false],
+    ["after", "vendor/third_party.c", "nullPointer", true, true],
+    ["after", "new.c", "nullPointer", true, true]
+  ]
+}

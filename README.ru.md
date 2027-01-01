@@ -13,6 +13,10 @@
 
 ## Посмотреть результаты без установки
 
+[Методика оценки](docs/quality.md) · [Результаты в GitHub Actions](https://github.com/moneyflipin/appsec-workbench/actions/workflows/integration.yml)
+
+В сводке задания **examples** показаны точность, полнота, F1 и доля ложных срабатываний по каждому правилу. Для сравнения версий используются семь общих случаев. Ещё шесть проверяют ложные срабатывания на корректном коде.
+
 [![Сравнение Cppcheck и шесть заданий CI](docs/ci-results.svg)](docs/ci-example.md)
 
 [Открыть таблицу CSV](docs/ci-results.csv) · [Скачать отчёт HTML](https://raw.githubusercontent.com/moneyflipin/appsec-workbench/main/docs/ci-results.ru.html) · [Посмотреть разметку проверок](frontend/evaluation.mjs)

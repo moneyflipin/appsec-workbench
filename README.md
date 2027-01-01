@@ -14,6 +14,8 @@
 
 ## Review results without installing
 
+[Quality checks](docs/quality.md) · [Measured Cppcheck results in Actions](https://github.com/moneyflipin/appsec-workbench/actions/workflows/integration.yml)
+
 [![Cppcheck changes and six real CI runs](docs/ci-results.svg)](docs/ci-example.md)
 
 [Read the case study](docs/ci-example.md) · [View the CSV](docs/ci-results.csv) · [Download standalone HTML](https://raw.githubusercontent.com/moneyflipin/appsec-workbench/main/docs/ci-results.html)

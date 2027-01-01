@@ -2,7 +2,7 @@
 # Run only the repository's small, deterministic fixtures in a fresh checkout.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-if [[ -e sast/artifacts/demo-before || -e sast/artifacts/demo-exceeded || -e dast/artifacts/compare ]]; then
+if [[ -e sast/artifacts/controls || -e sast/artifacts/demo-before || -e sast/artifacts/demo-exceeded || -e dast/artifacts/compare ]]; then
   echo 'Use a fresh checkout so existing results are preserved.' >&2
   exit 1
 fi
@@ -13,6 +13,7 @@ fi
   code=0
   python3 -m sast_project scan examples/configs/demo-exceeded.toml --plain || code=$?
   test "$code" = 1
+  python3 -m sast_project scan examples/configs/controls.toml --plain
 )
 (
   cd dast

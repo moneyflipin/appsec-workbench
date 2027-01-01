@@ -38,9 +38,7 @@ The [classifier configuration](../dast/configs/demo.toml) specifies a five-secon
 
 ## What does the accuracy check measure?
 
-The [seven labels](../frontend/evaluation.mjs) cover individual revision, file and rule combinations in the [small C fixtures](../sast/examples/demo). Six combinations should produce a finding and one should stay silent. The check runs on actual Cppcheck SARIF before vendor exclusions. It counts presence once per combination and reports unlabelled results separately. The test fails on any mismatch. An additional controlled test deliberately supplies one omission and one false alarm to verify the scorer.
-
-The revisions share files. These seven checks are neither independent nor representative of other codebases. They guard against regressions in these examples. Estimating detection accuracy in production requires a separate labelled dataset with many more negative cases.
+The [quality check](quality.md) scores 13 file and rule decisions on bundled C fixtures before exclusions. Seven are shared with v0.7.0. Six extra controls check for false alarms. Open the **examples** job summary for the measured matrix and per-rule results.
 
 ## Reproduce the report and timing checks
 
