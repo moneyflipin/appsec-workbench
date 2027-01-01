@@ -291,11 +291,13 @@ export function Reports({ t }: { t: T }) {
 function Files({ t }: { t: T }) {
   const [a, first] = useState<Loaded | null>(null),
     [b, second] = useState<Loaded | null>(null);
+  const [incompleteB, markIncomplete] = useState(false);
   const [error, fail] = useState(false),
     [busy, loading] = useState(false);
   const version = useRef(0);
   async function read(file: File, other: boolean) {
     loading(true);
+    markIncomplete(false);
     fail(false);
     if (other) second(null);
     else {
@@ -305,6 +307,10 @@ function Files({ t }: { t: T }) {
     try {
       if (file.size > 10 * 1024 * 1024) throw Error("size");
       const report = parse(await file.text());
+      if (other && report.kind === "findings" && report.incomplete) {
+        markIncomplete(true);
+        throw Error("incomplete");
+      }
       if (other) {
         if (a?.report.kind === "findings" && report.kind === "findings")
           second({ name: file.name, report: compare(a.report, report) });
@@ -356,7 +362,9 @@ function Files({ t }: { t: T }) {
         <div className="filters">
           {input(false)}
           {(a?.report.kind === "experiment" ||
-            (a?.report.kind === "findings" && a.report.format === "SARIF")) &&
+            (a?.report.kind === "findings" &&
+              a.report.format === "SARIF" &&
+              !a.report.incomplete)) &&
             input(true)}
           {a && (
             <button
@@ -379,10 +387,15 @@ function Files({ t }: { t: T }) {
         </p>
         {error && (
           <p role="alert">
-            {t(
-              "Check the file format, size and tool compatibility.",
-              "Проверь формат, размер файла и совместимость инструментов.",
-            )}
+            {incompleteB
+              ? t(
+                  "Incomplete SARIF B. Comparison disabled.",
+                  "Неполный SARIF B. Сравнение отключено.",
+                )
+              : t(
+                  "Check the file format, size and tool compatibility.",
+                  "Проверь формат, размер файла и совместимость инструментов.",
+                )}
           </p>
         )}
         {!a && !busy && (
@@ -411,6 +424,14 @@ function Files({ t }: { t: T }) {
               <p>
                 {report.format} · {report.tools.join(", ")}
               </p>
+              {report.incomplete && (
+                <p role="alert">
+                  {t(
+                    "Incomplete SARIF. Results may be missing. Comparison disabled.",
+                    "Неполный SARIF. Часть результатов может отсутствовать. Сравнение отключено.",
+                  )}
+                </p>
+              )}
               {b && (
                 <small>
                   {t(

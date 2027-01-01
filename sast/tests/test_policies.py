@@ -31,6 +31,25 @@ class PolicyTests(unittest.TestCase):
                        findings(sarif([result(line=2)]), Path("/a")))
         self.assertEqual([len(diff[k]) for k in ("new", "resolved", "unchanged")], [1, 1, 0])
 
+    def test_sarif_message_templates_and_default_level(self):
+        doc = sarif([
+            {"ruleId": "A", "message": {"id": "detail", "arguments": ["<b>", "{0}"]}},
+            {"ruleIndex": 0, "level": "note", "message": {"text": "direct {0}", "arguments": ["text"]}},
+            {"ruleId": "B", "message": {"id": "fallback", "arguments": ["value"]}},
+        ])
+        driver = doc["runs"][0]["tool"]["driver"]
+        driver["rules"] = [{"id": "A", "defaultConfiguration": {"level": "error"},
+                            "messageStrings": {"detail": {"text": "{{item}} {0} → {1}"}}}]
+        driver["globalMessageStrings"] = {"fallback": {"text": "global {0}"}}
+        self.assertEqual([(r["level"], r["message"]) for r in findings(doc, Path("."))],
+                         [("error", "{item} <b> → {0}"), ("note", "direct text"), ("warning", "global value")])
+
+    def test_sarif_conflicting_descriptor(self):
+        doc = sarif([{"ruleIndex": 0, "ruleId": "wrong", "message": {"text": "x"}}])
+        doc["runs"][0]["tool"]["driver"]["rules"] = [{"id": "A"}]
+        with self.assertRaises(SarifError):
+            findings(doc, Path("."))
+
     def test_duplicates_are_preserved(self):
         items = findings(sarif([result(), result()]), Path("/a"))
         diff = compare(items, items[:1])

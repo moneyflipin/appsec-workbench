@@ -359,8 +359,12 @@ def main(argv=None):
         if args.command == "report":
             return _report(args, console)
         if args.command == "compare":
-            old = findings(load_sarif(args.previous), (args.previous_root or args.root).resolve())
-            new = findings(load_sarif(args.current), args.root.resolve())
+            previous = load_sarif(args.previous, for_comparison=True)
+            current = load_sarif(args.current, for_comparison=True)
+            if previous["runs"] and not current["runs"]:
+                raise SarifError("Empty current run list cannot establish resolution")
+            old = findings(previous, (args.previous_root or args.root).resolve())
+            new = findings(current, args.root.resolve())
             result = compare(old, new)
             if args.output:
                 if args.output.exists():

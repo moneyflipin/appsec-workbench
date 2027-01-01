@@ -1,0 +1,28 @@
+{
+  "source": "https://github.com/DefectDojo/django-DefectDojo",
+  "commit": "f50394218cd9c229a7a9736117aa002325fe7ff6",
+  "files": {
+    "unittests/scans/cppcheck/cppcheck_many_vuln.sarif": "120ee143b5020f5506e8df2606a7bb04d0b40300d7fe44575ac48904f61658c2",
+    "unittests/scans/cppcheck/cppcheck_no_vuln.sarif": "b1d4448e976473bc6ec477e161eea9111749942c7ac683f7683b7d8c20f965db",
+    "unittests/scans/cppcheck/cppcheck_one_vuln.sarif": "75e918964befaf4aa57e80febae6df8e8459459e386a172060e71713f44b38f5",
+    "unittests/scans/mayhem/mayhem_api_many_vulns.sarif": "1a97ed8afb20c1bba79bf761b877e72d8cdd1e16795eb6d5afbc1a4ba1035aaf",
+    "unittests/scans/mayhem/mayhem_api_no_vulns.sarif": "e578ebc6ea956dce3e534321fc4687c77929da1013088467f87484524d92e84a",
+    "unittests/scans/mayhem/mayhem_api_one_vuln.sarif": "1e298f76839926f485dafab1b14a81ac94006a086c4e0bdc624926899ed85810",
+    "unittests/scans/mayhem/mayhem_code_many_vulns.sarif": "3fc2daebcbf0d19bcb171c01a29a41bb4611af0ca0af734843fd6a8e910d521a",
+    "unittests/scans/mayhem/mayhem_code_no_vulns.sarif": "5c81cc82c040a71a09c1249672e313112e89e9c676fba44c8cbd753873402270",
+    "unittests/scans/mayhem/mayhem_code_one_vuln.sarif": "3b5bfd08dcf9d2106288c83a71c6e87d3143affe8526b422c9834c79fc60a6e3",
+    "unittests/scans/sarif/appendix_k.sarif": "3ca07d814cc50ee815911a492b84431bf2faba9c9aa30d8bc5e2459c80435e71",
+    "unittests/scans/sarif/appendix_k4.sarif": "793918d23c3da090d9f04dcd91c39d955d4e8bda7ee618ab5f78f64b60aa3074",
+    "unittests/scans/sarif/bash-report-fabricated-no-internal-dupes-subset.sarif": "009d300fff5524df4569fc2b666627cdd1be3ff7995238a1b69ea39c58f3cfe0",
+    "unittests/scans/sarif/bash-report-fabricated-no-internal-dupes.sarif": "fd55e6af053995a53c8826c6c93e60996b80a9da734002cecf3ebfaf7944fba8",
+    "unittests/scans/sarif/bash-report-subset-same-hash-code-same-unique-id.sarif": "ac5e43db40e4548577e049956b952e4b3268a07b2c2dff50d834d26c9ac97451",
+    "unittests/scans/sarif/bash-report.sarif": "05fa2cb2c2f19b7d4559e02f57ab219b7ba510c97cc1e5aea71edc5df9488130",
+    "unittests/scans/sarif/dockle_0_3_15.sarif": "94effa2768e189dc3ae50044e9ce9e5cb0c24dcc19a3b0114d71d022128b9cf7",
+    "unittests/scans/sarif/issue_10191.json": "28e6d4aa44850cad10b6208f90a002a20ed120246cd135ec45b2e6a4429f08dd",
+    "unittests/scans/sarif/mobsfscan.json": "06f6529c6e5682e2bab1eaca2a4c339d2d78dad57d677ffdb96e42c7268456e9",
+    "unittests/scans/sarif/njsscan.sarif": "21e2a7336c19ca4ab4f222a17a60436b412550763df9936697dd861d383df2a5",
+    "unittests/scans/sarif/sentinel_fingerprints.sarif": "a45517cfe6b31b107d0297e71b55019ba2e2b2bb27f75ea89d11144fe8861631",
+    "unittests/scans/sarif/spotbugs.sarif": "de5e05b56e473bfbbcb6974197d0fd29a08246eb36079ba74878731c86964b2a",
+    "unittests/scans/sarif/taint-python-report.sarif": "539e1bee2a540e794eb2abd9a7c6256a69d6f0f19d6072dcb966a9ee684ec172"
+  }
+}

@@ -14,6 +14,8 @@
 
 ## Review results without installing
 
+[External check with OWASP DefectDojo](docs/defectdojo.md) · 22 published SARIF fixtures revealed 50 understated error levels. Compare browser results and reproduce the offline CI check.
+
 [Quality checks](docs/quality.md) · [Measured Cppcheck results in Actions](https://github.com/moneyflipin/appsec-workbench/actions/workflows/integration.yml)
 
 [![Cppcheck changes and six real CI runs](docs/ci-results.svg)](docs/ci-example.md)

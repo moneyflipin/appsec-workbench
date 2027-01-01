@@ -249,6 +249,18 @@ time.sleep(10)
         self.assertEqual(json.loads(run.stdout), {'new': [], 'resolved': [], 'unchanged': []})
         self.assertEqual(self.command('compare', old, new, '--output', old).returncode, 2)
 
+    def test_failed_or_absent_scan_cannot_resolve_findings(self):
+        old = self.root / "old.sarif"
+        new = self.root / "new.sarif"
+        run = {"tool": {"driver": {"name": "example"}}, "results": [{"ruleId": "x"}]}
+        old.write_text(json.dumps({"version": "2.1.0", "runs": [run]}))
+        for runs in [[], [{"tool": run["tool"]}],
+                     [dict(run, results=[], invocations=[{"executionSuccessful": False}])]]:
+            new.write_text(json.dumps({"version": "2.1.0", "runs": runs}))
+            result = self.command("compare", old, new, "--json")
+            self.assertEqual(result.returncode, 2)
+            self.assertNotIn("resolved", json.loads(result.stdout))
+
     def test_doctor_reports_missing_tool_without_traceback(self):
         config = self.config('[sast.scanner_options.cppcheck]\nexecutable = "/missing/cppcheck"\n')
         run = self.command('doctor', config, '--json')

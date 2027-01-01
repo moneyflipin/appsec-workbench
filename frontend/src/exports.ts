@@ -158,7 +158,7 @@ export function html(d: BatchData | null, t: T) {
   };
   return `<!doctype html><html lang="${t("en", "ru")}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>${title}</title>
 <style>body{max-width:980px;margin:4% auto;padding:0 16px;color:#183346;font:16px/1.55 system-ui}header{color:#05655a;font-weight:700;letter-spacing:2px}h1{line-height:1.15}section{border-top:3px solid #148272;margin:24px 0;break-inside:avoid;overflow:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:9px;text-align:right;border-bottom:1px solid #c9dedb}td:first-child,th:first-child{text-align:left}th{background:#e8f4f3}h2{font-size:18px;overflow-wrap:anywhere}p{color:#40566a}a{color:#05655a} @media print{body{font-size:10pt}section{overflow:visible}}</style>
-<header>APPSEC WORKBENCH · 0.8.0</header><h1>${title}</h1>
+<header>APPSEC WORKBENCH · 0.9.0</header><h1>${title}</h1>
 <p>${t("Selected", "Выбрано")} ${selected} · ${t("Included", "Учтено")} ${selected - duplicates - incomplete - invalid} · ${t("Duplicates", "Дубли")} ${duplicates} · ${t("Unsuccessful", "Незавершённые")} ${incomplete} · ${t("Invalid", "Некорректные")} ${invalid}</p>
 <p>${d ? t("Check build and settings before comparing groups. Intervals assume independent repeats under identical conditions.", "Перед сравнением проверь сборку и настройки. Интервалы предполагают независимые повторы в одинаковых условиях.") : ciNote(t)}</p>
 ${measurements(d)

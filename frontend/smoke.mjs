@@ -1,3 +1,4 @@
+import "./sarif.test.mjs";
 import "./evaluation.test.mjs";
 import { checkExamples } from "./evaluation.mjs";
 import "./series.test.mjs";
@@ -179,6 +180,48 @@ try {
   });
   await $(".reports [role=alert]").waitFor();
   assert.equal(await $(".reports > section").count(), 1);
+  const sampleRun = {
+    tool: {
+      driver: {
+        name: "Example",
+        rules: [
+          {
+            id: "A",
+            defaultConfiguration: { level: "error" },
+            messageStrings: { detail: { text: "Message {0}" } },
+          },
+        ],
+      },
+    },
+    results: [
+      { ruleId: "A", message: { id: "detail", arguments: ["<b>literal</b>"] } },
+    ],
+  };
+  const uploadReport = (run) => ({
+    name: "test.sarif",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify({ version: "2.1.0", runs: [run] })),
+  });
+  const partial = uploadReport({
+    ...sampleRun,
+    invocations: [{ executionSuccessful: false }],
+  });
+  await openA(uploadReport(sampleRun));
+  assert.equal(await $(".findingRow .severity").innerText(), "error");
+  assert.equal(await $(".findingRow p").innerText(), "Message <b>literal</b>");
+  await openB(partial);
+  await page
+    .getByText("Incomplete SARIF B. Comparison disabled.", { exact: true })
+    .waitFor();
+  assert.equal(await $("[data-group=resolved]").count(), 0);
+  await openA(partial);
+  await page
+    .getByText(
+      "Incomplete SARIF. Results may be missing. Comparison disabled.",
+      { exact: true },
+    )
+    .waitFor();
+  assert.equal(await $('[aria-label="File B"]').count(), 0);
   await click("Repeated runs");
   async function download(format) {
     const pending = page.waitForEvent("download");

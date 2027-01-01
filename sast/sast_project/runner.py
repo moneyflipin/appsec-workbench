@@ -150,7 +150,11 @@ def run_scanner(config, name, cancel=None):
     items = []
     if state["status"] == "success":
         try:
-            items = findings(load_sarif(report), config.work_dir)
+            comparing = name == "cppcheck" and bool(config.previous_sarif)
+            document = load_sarif(report, for_comparison=comparing)
+            if comparing and not document["runs"]:
+                raise SarifError("Empty current run list cannot establish resolution")
+            items = findings(document, config.work_dir)
             state["findings"] = len(items)
             state["report"] = str(report)
         except (SarifError, OSError) as exc:

@@ -82,3 +82,9 @@ Open **Reports → Repeated runs → Real CI example** for the [recorded classif
 - **Quality** identifies historical snapshots, missing metadata, missing or partial observations and small samples. For six or more complete observations, check the experimental conditions before using the interval.
 
 Both formats omit source filenames, working directories and command lines. Architecture, mode and stop reason are included. Check the report before sharing. Only the public example links to GitHub jobs.
+
+## Third-party SARIF
+
+Use **Reports → Open file A** to inspect saved SARIF. The browser resolves driver rules by index or ID, displays message templates as plain text and flags explicitly failed invocations. A missing results array blocks comparison. An explicit empty results array can be compared when the invocation did not report failure. This does not check the scanner's actual file coverage.
+
+[Run the offline summary and reproduce the DefectDojo check](../docs/defectdojo.md).

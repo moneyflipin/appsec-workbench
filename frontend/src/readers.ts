@@ -49,6 +49,7 @@ type Findings = {
   format: string;
   rows: Finding[];
   tools: string[];
+  incomplete?: boolean;
 };
 type Plot = { kind: "plot"; points: Point[] };
 type Experiment = {
@@ -72,7 +73,51 @@ function finding(raw: Obj, tool: string, status = ""): Finding {
     status,
   };
 }
+// Expand only SARIF numeric placeholders, once. Keep all output as plain text.
+function renderMessage(
+  message: Obj,
+  rule: Obj,
+  driver: Obj,
+  budget: { left: number },
+) {
+  const literal = message.text ?? message.markdown;
+  const id = message.id;
+  let pattern = literal;
+  if (pattern == null && typeof id === "string") {
+    const local = obj(rule.messageStrings ?? {}),
+      global = obj(driver.globalMessageStrings ?? {});
+    const entry = obj(
+      (Object.hasOwn(local, id)
+        ? local[id]
+        : Object.hasOwn(global, id)
+          ? global[id]
+          : {}) ?? {},
+    );
+    pattern = entry.text ?? entry.markdown;
+  }
+  if (pattern == null) return text(id ?? "");
+  const args = array(message.arguments ?? []).map(text);
+  const template = text(pattern);
+  if (!args.length && literal != null) return template;
+  const charge = (s: string) => {
+    budget.left -= s.length;
+    if (budget.left < 0) throw Error("message expansion");
+    return s;
+  };
+  // Bound template reuse as well as inserted arguments.
+  charge(template);
+  return template.replace(/\{\{|\}\}|\{([0-9]+)\}/g, (token, index) =>
+    index === undefined
+      ? token[0]
+      : index.length > 10 || args[Number(index)] === undefined
+        ? token
+        : charge(args[Number(index)]),
+  );
+}
+
 function sarif(doc: Obj): Findings {
+  const budget = { left: 10 * 1024 * 1024 };
+  let incomplete = false;
   const tools = new Set<string>(),
     rows: Finding[] = [];
   for (const raw of array(doc.runs)) {
@@ -82,13 +127,30 @@ function sarif(doc: Obj): Findings {
     tools.add(tool);
     const rules = array(driver.rules ?? []),
       artifacts = array(run.artifacts ?? []);
+    const byId = new Map<string, Obj>();
+    for (const entry of rules) {
+      const descriptor = obj(entry);
+      if (typeof descriptor.id === "string")
+        byId.set(descriptor.id, descriptor);
+    }
+    if (
+      !Array.isArray(run.results) ||
+      array(run.invocations ?? []).some(
+        (i) =>
+          obj(i).executionSuccessful !== undefined &&
+          obj(i).executionSuccessful !== true,
+      )
+    )
+      incomplete = true;
     for (const item of array(run.results ?? [])) {
       const result = obj(item);
-      const rule = obj(
-        typeof result.ruleIndex === "number"
-          ? (rules[result.ruleIndex] ?? {})
-          : {},
-      );
+      const index = result.ruleIndex;
+      const rule =
+        index == null || index === -1
+          ? (byId.get(text(result.ruleId ?? "")) ?? {})
+          : obj(rules[count(index)]);
+      if (result.ruleId != null && rule.id != null && result.ruleId !== rule.id)
+        throw Error("conflicting rule");
       const message = obj(result.message);
       const location = obj(array(result.locations ?? [])[0] ?? {});
       const physical = obj(location.physicalLocation ?? {}),
@@ -105,14 +167,20 @@ function sarif(doc: Obj): Findings {
             file: artifact.uri ?? obj(indexed.location ?? {}).uri,
             line: obj(physical.region ?? {}).startLine,
             level: result.level ?? obj(rule.defaultConfiguration ?? {}).level,
-            message: message.text ?? message.markdown ?? message.id,
+            message: renderMessage(message, rule, driver, budget),
           },
           tool,
         ),
       );
     }
   }
-  return { kind: "findings", format: "SARIF", rows, tools: [...tools].sort() };
+  return {
+    kind: "findings",
+    format: "SARIF",
+    rows,
+    tools: [...tools].sort(),
+    incomplete: incomplete || tools.size === 0,
+  };
 }
 function timeline(input: string): Plot {
   const [header, ...lines] = input.trim().split(/\r?\n/);
@@ -196,6 +264,8 @@ export function parseDocument(value: unknown): Findings | Experiment {
 
 export function compare(before: Findings, after: Findings): Findings {
   if (
+    before.incomplete ||
+    after.incomplete ||
     before.format !== "SARIF" ||
     after.format !== "SARIF" ||
     JSON.stringify(before.tools) !== JSON.stringify(after.tools)

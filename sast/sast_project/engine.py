@@ -102,7 +102,8 @@ def scan(config, console):
                                                 "active": len(active), "suppressed": len(suppressed)}
         if config.previous_sarif:
             try:
-                old = findings(load_sarif(config.previous_sarif), config.previous_work_dir or config.work_dir)
+                previous = load_sarif(config.previous_sarif, for_comparison=True)
+                old = findings(previous, config.previous_work_dir or config.work_dir)
                 compared = compare(old, items)
                 destination = output / "comparison.json"
                 write_json(destination, compared)

@@ -34,7 +34,7 @@ def write_text(path: Path, content: str):
             temporary.unlink(missing_ok=True)
 
 
-def load_sarif(path: Path):
+def load_sarif(path: Path, *, for_comparison=False):
     try:
         document = json.loads(path.read_text(encoding="utf-8-sig"))
         if not isinstance(document, dict) or document.get("version") != "2.1.0":
@@ -47,6 +47,12 @@ def load_sarif(path: Path):
                 raise ValueError("each run must contain tool.driver")
             if not isinstance(run.get("results", []), list):
                 raise ValueError("results must be an array")
+            if for_comparison:
+                calls = run.get("invocations", [])
+                if ("results" not in run or not isinstance(calls, list) or
+                        any(not isinstance(call, dict) or call.get("executionSuccessful", True) is not True
+                            for call in calls)):
+                    raise ValueError("Incomplete run cannot be compared")
         return document
     except (OSError, ValueError, TypeError, AttributeError) as exc:
         raise SarifError(f"Invalid SARIF {path}: {exc}") from exc
@@ -96,15 +102,57 @@ def _relative_uri(uri, root: Path):
     return posixpath.normpath(path) if path else ""
 
 
+_PLACEHOLDER = re.compile(r"\{\{|\}\}|\{([0-9]+)\}")
+
+
+def _message(message, rule, driver, remaining):
+    literal = message.get("text", message.get("markdown"))
+    key = message.get("id", "")
+    pattern = literal
+    if pattern is None and isinstance(key, str):
+        entry = rule.get("messageStrings", {}).get(key)
+        if entry is None:
+            entry = driver.get("globalMessageStrings", {}).get(key, {})
+        pattern = entry.get("text", entry.get("markdown"))
+    if pattern is None:
+        return key, remaining
+    args = message.get("arguments", [])
+    if not isinstance(pattern, str) or not isinstance(args, list) or not all(isinstance(a, str) for a in args):
+        raise ValueError("Invalid SARIF message")
+    if not args and literal is not None:
+        return literal, remaining
+
+    def charge(length):
+        nonlocal remaining
+        remaining -= length
+        if remaining < 0:
+            raise ValueError("Message expansion limit exceeded")
+
+    def insert(match):
+        index = match.group(1)
+        if index is None:
+            return match.group()[0]
+        if len(index) > 10 or int(index) >= len(args):
+            return match.group()
+        value = args[int(index)]
+        charge(len(value))
+        return value
+
+    charge(len(pattern))
+    return _PLACEHOLDER.sub(insert, pattern), remaining
+
+
 def findings(document, root: Path):
+    remaining = 10 * 1024 * 1024
     found = []
     try:
         for run in document["runs"]:
-            rules = run["tool"]["driver"].get("rules", [])
+            driver = run["tool"]["driver"]
+            rules = driver.get("rules", [])
             rules_by_id = {r.get("id"): r for r in rules}
             for result in run.get("results", []):
                 rule = None
-                if "ruleIndex" in result:
+                if "ruleIndex" in result and result["ruleIndex"] != -1:
                     index = result["ruleIndex"]
                     if type(index) is not int or index < 0:
                         raise ValueError("invalid ruleIndex")
@@ -122,7 +170,9 @@ def findings(document, root: Path):
                 if line is not None and (type(line) is not int or line < 1):
                     raise ValueError("startLine must be positive")
                 message = result.get("message", {})
-                text = message.get("text", message.get("markdown", message.get("id", "")))
+                if rule.get("id", rule_id) != rule_id:
+                    raise ValueError("conflicting rule id and index")
+                text, remaining = _message(message, rule, driver, remaining)
                 if not isinstance(rule_id, str) or not isinstance(text, str):
                     raise ValueError("ruleId and message must be strings")
                 found.append({"rule": rule_id, "file": _relative_uri(uri, root),
