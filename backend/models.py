@@ -1,5 +1,6 @@
 """Allowlist report fields. Never interpret paths or commands from a saved run."""
 
+from datetime import datetime
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -53,6 +54,15 @@ class Sentinel(Input):
     def check_format(cls, value):
         if not isinstance(value, dict) or type(value.get("exit_code")) is not int or "mode" in value:
             raise ValueError("Expected a finished Sentinel report")
+        # Legacy summaries only have wall-clock timestamps. Prefer the CLI timer.
+        if "duration_seconds" not in value:
+            start, end = value.get("started_at"), value.get("finished_at")
+            if not isinstance(start, str) or not isinstance(end, str):
+                raise ValueError("Missing duration or timestamps")
+            a, b = datetime.fromisoformat(start), datetime.fromisoformat(end)
+            if a.tzinfo is None or b.tzinfo is None:
+                raise ValueError("Timestamps must include UTC offsets")
+            return {**value, "duration_seconds": (b - a).total_seconds()}
         return value
 
     @model_validator(mode="after")

@@ -53,11 +53,18 @@ export async function collect(files: File[]) {
   )
     throw Error("batch");
   const groups = new Map<string, Group>(),
-    seen = new Set<string>();
+    seen = new Map<string, number>();
+  const issues: {
+    index: number;
+    name: string;
+    reason: "duplicate" | "incomplete" | "invalid" | "missing" | "metadata";
+    previous?: number;
+  }[] = [];
   let duplicates = 0,
     incomplete = 0,
     invalid = 0;
   for (const [i, file] of files.entries()) {
+    const source = { index: i + 1, name: file.webkitRelativePath || file.name };
     try {
       if (file.size > 10 * 1024 * 1024) throw Error("size");
       const raw = (await file.text()).trim();
@@ -66,6 +73,7 @@ export async function collect(files: File[]) {
         r = parse(raw);
       if (r.kind !== "experiment") throw Error("type");
       if (r.status !== "ok" || d.stop_reason === "interrupted") {
+        issues.push({ ...source, reason: "incomplete" });
         incomplete++;
         continue;
       }
@@ -100,10 +108,14 @@ export async function collect(files: File[]) {
             ])
           : JSON.stringify(d);
       if (seen.has(id)) {
+        issues.push({ ...source, reason: "duplicate", previous: seen.get(id) });
         duplicates++;
         continue;
       }
-      seen.add(id);
+      seen.set(id, i + 1);
+      if (!complete) issues.push({ ...source, reason: "metadata" });
+      if (r.metrics.execs === undefined || r.metrics.edges === undefined)
+        issues.push({ ...source, reason: "missing" });
       const bucket = complete ? key : String(i);
       let g = groups.get(bucket);
       if (!g) {
@@ -116,6 +128,7 @@ export async function collect(files: File[]) {
         metrics: r.metrics,
       });
     } catch {
+      issues.push({ ...source, reason: "invalid" });
       invalid++;
     }
   }
@@ -125,5 +138,6 @@ export async function collect(files: File[]) {
     incomplete,
     invalid,
     selected: files.length,
+    issues,
   };
 }

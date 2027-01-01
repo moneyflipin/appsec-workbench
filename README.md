@@ -12,6 +12,12 @@
 | Review new warnings between revisions | [SAST Sentinel](sast/) · Python | SARIF, policy decisions and a searchable HTML report |
 | Compare input sets on the same local build | [DAST Workbench](dast/) · Go | A terminal dashboard, run summaries and logs |
 
+## What did the checks catch?
+
+**Three findings before, three after.** Cppcheck recorded one new finding and one removal. Two active errors exceeded the policy limit. On the dynamic side, one CI job stopped before producing a measurement. Treating it as zero would lower the median by 1,812 executions.
+
+[Inspect six real jobs and the review decision](docs/ci-example.md) · [Run the example locally](frontend/README.md#export-and-review)
+
 ## Explore the dashboard
 
 [Repeated runs](frontend/README.md#repeated-runs) groups DAST summaries and shows the median, spread and a 95% median interval when enough measurements are available.

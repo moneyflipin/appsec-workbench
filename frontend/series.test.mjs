@@ -72,3 +72,27 @@ assert.equal(result.groups[0].rows[0].metrics.execs, 0);
 assert.equal(result.groups[0].rows[1].metrics.execs, undefined);
 await assert.rejects(collect(Array(201).fill(file(run))));
 console.log("Repeated-run checks passed");
+import { csv, html, measurements, ciValues } from "./src/exports.ts";
+assert.equal(describe(ciValues).median, 20351);
+assert.equal(describe([...ciValues, 0]).median, 18539);
+assert.equal(result.issues.find((i) => i.reason === "duplicate").previous, 1);
+assert.deepEqual(
+  measurements(result)
+    .slice(0, 3)
+    .map((r) => r.quality),
+  ["partial", "missing", "small_sample"],
+);
+const tricky = await collect([
+  file({
+    ...run,
+    architecture: "=1+1",
+    stop_reason: '<img src="x">',
+    work_dir: "PRIVATE_PATH",
+  }),
+]);
+assert.ok(csv(tricky).includes('"\'=1+1"'));
+const page = html(tricky, (en) => en);
+assert.ok(page.includes("&lt;img"));
+assert.ok(!page.includes("<img"));
+for (const output of [page, csv(tricky)])
+  assert.ok(!output.includes("PRIVATE_PATH"));

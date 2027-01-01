@@ -72,3 +72,13 @@ In **Reports → Repeated runs**, select multiple DAST summaries or a folder con
 The median and quartiles use linear interpolation at zero-based position `(n − 1) × p`. IQR is Q3 minus Q1. Relative spread is 100 × IQR / median and is omitted for a zero median. One observation gives no spread estimate. Small samples describe observed variation only.
 
 For independent observations from the same distribution, the interval for the population median uses the two-sided sign test. Choose the largest k with P(Binomial(n, 0.5) < k) ≤ 0.025. Report the kth smallest and kth largest values. Coverage is at least 95% under these assumptions. Fewer than six observations cannot give a bounded interval by this method. The interval does not establish reproducibility across environments or account for excluded runs.
+
+## Export and review
+
+Open **Reports → Repeated runs → Real CI example** for the [recorded classifier jobs](../docs/ci-example.md). For your own reports, choose files or a folder instead. **Review input issues** identifies duplicates, failed or unreadable reports, missing counters and isolated runs. A single file can trigger multiple notices. The file list stays in the browser.
+
+- **Download HTML** saves a standalone report in the selected language. Open it offline or print it from your browser.
+- **Download CSV** saves UTF-8 data with one row per group and metric, regardless of which metric is visible. The CI snapshot contains executions only. Local batches include executions, edges and duration in seconds. Empty numeric fields indicate unavailable estimates. Batch counts repeat on every row, so read them once.
+- **Quality** identifies historical snapshots, missing metadata, missing or partial observations and small samples. For six or more complete observations, check the experimental conditions before using the interval.
+
+Both formats omit source filenames, working directories and command lines. Architecture, mode and stop reason are included. Check the report before sharing. Only the public example links to GitHub jobs.

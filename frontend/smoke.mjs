@@ -1,6 +1,12 @@
 import "./series.test.mjs";
 import { chromium } from "playwright-core";
-import { readFileSync, readdirSync, mkdtempSync, rmSync } from "node:fs";
+import {
+  appendFileSync,
+  readFileSync,
+  readdirSync,
+  mkdtempSync,
+  rmSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawn } from "node:child_process";
@@ -171,6 +177,19 @@ try {
   await $(".reports [role=alert]").waitFor();
   assert.equal(await $(".reports > section").count(), 1);
   await click("Repeated runs");
+  async function download(format) {
+    const pending = page.waitForEvent("download");
+    await click("Download " + format);
+    const file = await pending;
+    const dest = join(temp, file.suggestedFilename());
+    await file.saveAs(dest);
+    return readFileSync(dest, "utf8");
+  }
+  await click("Real CI example");
+  assert.equal(await $("[data-testid=case-median]").innerText(), "20351");
+  assert.match(await download("HTML"), /53048268963/);
+  assert.match(await download("CSV"), /,20351,16028,41658,/);
+  await click("Real CI example");
   await $('[aria-label="Series files"]').setInputFiles([dast, dast]);
   assert.match(
     await $("[data-testid=account]").innerText(),
@@ -182,6 +201,17 @@ try {
       String(b.fuzzer_stats.execs_done),
     );
   else await page.getByText("No measurements", { exact: true }).waitFor();
+  assert.ok(
+    (await $("details.batch").innerText()).includes("Review input issues"),
+  );
+  const csvText = await download("CSV"),
+    htmlText = await download("HTML");
+  assert.equal(csvText.trim().split("\r\n").length, 4);
+  assert.ok(!htmlText.includes("summary.json"));
+  if (real) {
+    assert.ok(csvText.includes("," + b.fuzzer_stats.execs_done + ","));
+    assert.ok(htmlText.includes("<td>" + b.fuzzer_stats.edges_found + "</td>"));
+  }
   await click("Duration, s");
   assert.ok(
     Math.abs(
@@ -260,19 +290,50 @@ try {
       policies: { thresholds: { passed: true } },
     },
   };
+  const imported = (
+    await (await fetch(api + "&outcome=gate_failed")).json()
+  ).items.find(
+    (row) => row.kind === "sast" && row.outcome === "gate_failed",
+  ).summary;
   const mix = stats([
     run,
     run,
-    { ...run, outcome: "gate_failed", summary: a },
+    { ...run, outcome: "gate_failed", summary: imported },
     { ...run, outcome: "error", summary: { duration_seconds: 100 } },
   ]);
   assert.equal(mix.rate, 67);
-  assert.equal(mix.timings[0].mean, a.duration_seconds / 3);
+  assert.equal(mix.timings[0].mean, imported.duration_seconds / 3);
   assert.equal(mix.timings[1].mean, null);
   assert.equal(
     mix.distribution.reduce((a, b) => a + b),
     4,
   );
+  if (real && process.env.GITHUB_STEP_SUMMARY) {
+    const c = a.policies.comparison;
+    const numbers = [
+      c.new,
+      c.resolved,
+      c.unchanged,
+      a.policies.suppression.active,
+      b.fuzzer_stats.execs_done,
+      b.fuzzer_stats.edges_found,
+    ].map(Number);
+    assert.ok(numbers.every(Number.isSafeInteger));
+    appendFileSync(
+      process.env.GITHUB_STEP_SUMMARY,
+      [
+        "## AppSec Workbench · bundled C examples",
+        "",
+        "| New | Resolved | Unchanged | Active | Executions | Edges |",
+        "| ---: | ---: | ---: | ---: | ---: | ---: |",
+        "| " + numbers.join(" | ") + " |",
+        "",
+        "The example intentionally exceeds the error threshold. The job checks that the gate rejects it. Browser downloads were checked against this run's CLI output.",
+        "",
+      ].join("\n"),
+    );
+    console.log("Published measured CLI results to the job summary");
+  }
   console.log(
     "Dashboard checks passed: uploads, deduplication, cursor, filters, metrics, themes and layouts",
   );

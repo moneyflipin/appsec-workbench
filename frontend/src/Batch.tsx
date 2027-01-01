@@ -1,3 +1,4 @@
+import { Case, Save } from "./Case";
 import { useState } from "react";
 import { collect, describe } from "./series";
 type T = (en: string, ru: string) => string;
@@ -5,10 +6,12 @@ export function Batch({ t }: { t: T }) {
   const [data, set] = useState<Awaited<ReturnType<typeof collect>> | null>(
     null,
   );
+  const [example, show] = useState(false);
   const [metric, choose] = useState("execs"),
     [busy, start] = useState(false),
     [error, fail] = useState(false);
   async function read(files: File[]) {
+    show(false);
     set(null);
     fail(false);
     start(true);
@@ -20,6 +23,22 @@ export function Batch({ t }: { t: T }) {
       start(false);
     }
   }
+  const reasons = {
+    duplicate: t("Duplicate of", "Дубль файла"),
+    incomplete: t("Unsuccessful or interrupted", "Сбой или остановка"),
+    invalid: t(
+      "Cannot read as a DAST summary",
+      "Не удалось прочитать сводку DAST",
+    ),
+    metadata: t(
+      "Grouping data missing, kept separate",
+      "Неполные параметры, учтён отдельно",
+    ),
+    missing: t(
+      "Missing executions or edges, available metrics retained",
+      "Нет числа выполнений или рёбер, доступные метрики учтены",
+    ),
+  };
   const fmt = (x: number | null) =>
     x === null
       ? "—"
@@ -54,6 +73,15 @@ export function Batch({ t }: { t: T }) {
               />
             </label>
           ))}
+          {!data && (
+            <button
+              disabled={busy}
+              aria-pressed={example}
+              onClick={() => show(!example)}
+            >
+              {t("Real CI example", "Пример из CI")}
+            </button>
+          )}
           {data && (
             <button onClick={() => set(null)}>{t("Clear", "Очистить")}</button>
           )}
@@ -75,6 +103,7 @@ export function Batch({ t }: { t: T }) {
         {busy && <p>{t("Reading…", "Чтение…")}</p>}
         {data && (
           <>
+            {!!data.groups.length && <Save data={data} t={t} />}
             <p data-testid="account">
               {t("Selected", "Выбрано")} {data.selected} ·{" "}
               {t("Included", "Учтено")}{" "}
@@ -83,6 +112,20 @@ export function Batch({ t }: { t: T }) {
               {t("Unsuccessful", "Незавершённые")} {data.incomplete} ·{" "}
               {t("Invalid", "Некорректные")} {data.invalid}
             </p>
+            {!!data.issues.length && (
+              <details className="batch">
+                <summary>
+                  {t("Review input issues", "Проверить входные данные")} ·{" "}
+                  {data.issues.length}
+                </summary>
+                {data.issues.map((x) => (
+                  <p key={x.index + x.reason}>
+                    #{x.index} · {x.name} — {reasons[x.reason]}{" "}
+                    {x.previous && "#" + x.previous}
+                  </p>
+                ))}
+              </details>
+            )}
             <div className="filters reportFilters">
               {Object.entries({
                 execs: t("Executions", "Выполнения"),
@@ -113,6 +156,7 @@ export function Batch({ t }: { t: T }) {
           </>
         )}
       </section>
+      {example && <Case t={t} />}
       {data?.groups.map((g, i) => {
         const values = g.rows.flatMap((r) => r.metrics[metric] ?? []);
         const s = describe(values);

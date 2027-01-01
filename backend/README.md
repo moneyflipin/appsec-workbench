@@ -55,3 +55,5 @@ Only selected metrics, status fields, project name, import time and a digest of 
 .venv/bin/python -m pip install -r backend/requirements-test.txt
 .venv/bin/python -m unittest discover -s backend/tests -v
 ```
+
+For legacy Sentinel reports without `duration_seconds`, the importer calculates elapsed wall time from ISO 8601 `started_at` and `finished_at` values with explicit UTC offsets. It rejects missing offsets and reversed timestamps. Clock changes can affect this fallback. The explicit CLI duration always takes precedence.

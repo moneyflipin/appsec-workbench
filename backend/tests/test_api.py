@@ -35,6 +35,24 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(self.client.get("/docs").status_code, 200)
         self.assertEqual(self.client.get(RUNS).json(), {"total": 0, "items": []})
 
+    def test_legacy_elapsed_time(self):
+        old = dict(SAST, started_at="2026-10-19T13:39:52.333218Z",
+                   finished_at="2026-10-19T16:39:52.341774+03:00")
+        del old["duration_seconds"]
+        saved = self.client.post(URL, json=old)
+        self.assertEqual(saved.status_code, 201)
+        summary = saved.json()["summary"]
+        self.assertEqual(summary["duration_seconds"], 0.008556)
+        self.assertNotIn("started_at", summary)
+        current = self.client.post(URL, json=dict(old, duration_seconds=0.25))
+        self.assertEqual(current.json()["summary"]["duration_seconds"], 0.25)
+
+    def test_legacy_bad_time(self):
+        old = dict(SAST, started_at="2026-01-02T00:00:00Z")
+        del old["duration_seconds"]
+        for end in [None, "bad", "2026-01-02T01:00:00", "2026-01-01T23:59:59Z"]:
+            self.assertEqual(self.client.post(URL, json=dict(old, finished_at=end)).status_code, 422)
+
     def test_roundtrip(self):
         for report, kind, outcome in [(SAST, "sast", "gate_failed"), (DAST, "dast", "completed")]:
             result = self.client.post(URL, json=report)

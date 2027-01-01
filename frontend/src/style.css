@@ -870,3 +870,14 @@ form input {
 }
 .batch dd:first-of-type { color: var(--mint); font-weight: 700; }
 .batch summary { cursor: pointer; }
+.caseRow {
+  display: grid;
+  grid-template-columns: auto 1fr 4em;
+  gap: 12px;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+  margin: 10px 0;
+}
+.caseRow a { color: var(--mint); }
+.caseRow span { background: var(--mint); border-radius: 6px; height: 9px; }
+.caseRow b { text-align: right; }
