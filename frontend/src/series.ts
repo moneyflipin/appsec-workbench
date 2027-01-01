@@ -1,4 +1,4 @@
-import { parse } from "./readers.ts";
+import { parseDocument } from "./readers.ts";
 
 export function describe(values: number[]) {
   const sorted = values.slice().sort((a, b) => a - b),
@@ -70,7 +70,7 @@ export async function collect(files: File[]) {
       const raw = (await file.text()).trim();
       if (!raw.startsWith("{")) throw Error("json");
       const d = JSON.parse(raw),
-        r = parse(raw);
+        r = parseDocument(d);
       if (r.kind !== "experiment") throw Error("type");
       if (r.status !== "ok" || d.stop_reason === "interrupted") {
         issues.push({ ...source, reason: "incomplete" });

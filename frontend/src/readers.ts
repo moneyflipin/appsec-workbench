@@ -150,7 +150,11 @@ function timeline(input: string): Plot {
 export function parse(input: string): Report {
   input = input.trim();
   if (input.startsWith("#")) return timeline(input);
-  const d = obj(JSON.parse(input));
+  return parseDocument(JSON.parse(input));
+}
+
+export function parseDocument(value: unknown): Findings | Experiment {
+  const d = obj(value);
   if (d.version === "2.1.0") return sarif(d);
   for (const groups of [
     ["active", "suppressed"],

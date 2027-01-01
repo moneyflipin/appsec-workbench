@@ -35,3 +35,22 @@ The [classifier configuration](../dast/configs/demo.toml) specifies a five-secon
 2. Download CSV or HTML. The [frozen observations](../frontend/src/exports.ts) include only the reported counts and run IDs. This example uses the same statistics and export functions as local batches. It bypasses file import because the historical logs contain no complete summaries.
 3. For an independent check, sort the five counts. The middle value is 20,351. The interquartile range is 20,398 − 16,727 = 3,671. Hosts and revisions vary, so these numbers describe this snapshot only.
 4. To check a new build, inspect the [latest integration run](https://github.com/moneyflipin/appsec-workbench/actions/workflows/integration.yml). The workflow regenerates the CLI reports and checks browser output. Counts can vary and the snapshot remains fixed.
+
+## What does the accuracy check measure?
+
+The [seven labels](../frontend/evaluation.mjs) cover individual revision, file and rule combinations in the [small C fixtures](../sast/examples/demo). Six combinations should produce a finding and one should stay silent. The check runs on actual Cppcheck SARIF before vendor exclusions. It counts presence once per combination and reports unlabelled results separately. The test fails on any mismatch. An additional controlled test deliberately supplies one omission and one false alarm to verify the scorer.
+
+The revisions share files. These seven checks are neither independent nor representative of other codebases. They guard against regressions in these examples. Estimating detection accuracy in production requires a separate labelled dataset with many more negative cases.
+
+## Reproduce the report and timing checks
+
+Run `npm --prefix frontend run showcase` with Node 24 to regenerate the two offline HTML reports, the CSV and the README chart. The integration test checks the committed files against the generator.
+
+For a local comparison, use a trusted checkout of v0.6.0 and a directory of completed, distinct DAST summaries. The second argument points to code that Node imports.
+
+```sh
+git worktree add --detach ../workbench-v060 v0.6.0
+node frontend/benchmark.mjs /path/to/summaries ../workbench-v060/frontend/src
+```
+
+The benchmark checks deep equality before timing. It alternates versions for six warm-up rounds and 30 measured rounds, with 40 calls per version per round. Each reported time covers one in-memory batch. Disk reads, scanning and rendering are excluded. Results depend on the machine and input files.

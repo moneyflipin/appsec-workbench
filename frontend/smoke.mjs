@@ -1,3 +1,4 @@
+import { checkExamples } from "./evaluation.mjs";
 import "./series.test.mjs";
 import { chromium } from "playwright-core";
 import {
@@ -122,6 +123,12 @@ try {
   const openA = (f) => $('[aria-label="File A"]').setInputFiles(f);
   const openB = (f) => $('[aria-label="File B"]').setInputFiles(f);
   const report = sast.replace("summary.json", "cppcheck/report.sarif");
+  const score = real
+    ? checkExamples(
+        readFileSync(report.replace("demo-exceeded", "demo-before"), "utf8"),
+        readFileSync(report, "utf8"),
+      )
+    : null;
   const total = json(report).runs.reduce(
     (sum, r) => sum + (r.results?.length ?? 0),
     0,
@@ -323,6 +330,8 @@ try {
       process.env.GITHUB_STEP_SUMMARY,
       [
         "## AppSec Workbench · bundled C examples",
+        "",
+        `Seven labeled file and rule checks before exclusions · TP ${score.tp} · TN ${score.tn} · FP ${score.fp} · FN ${score.fn}. This is a regression test on small examples.`,
         "",
         "| New | Resolved | Unchanged | Active | Executions | Edges |",
         "| ---: | ---: | ---: | ---: | ---: | ---: |",

@@ -1,0 +1,2 @@
+"group","mode","architecture","inputs","stop","rounded_s","quality","metric","runs","n","missing","median","min","max","iqr","iqr_pct","ci_low","ci_high","batch_selected","batch_duplicates","batch_incomplete","batch_invalid"
+1,"CI","",3,"","","snapshot","execs",5,5,0,20351,16028,41658,3671,18.03842563019016,"","",6,0,1,0

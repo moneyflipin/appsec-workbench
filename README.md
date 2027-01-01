@@ -12,7 +12,13 @@
 | Review new warnings between revisions | [SAST Sentinel](sast/) · Python | SARIF, policy decisions and a searchable HTML report |
 | Compare input sets on the same local build | [DAST Workbench](dast/) · Go | A terminal dashboard, run summaries and logs |
 
-## What did the checks catch?
+## Review results without installing
+
+[![Cppcheck changes and six real CI runs](docs/ci-results.svg)](docs/ci-example.md)
+
+[Read the case study](docs/ci-example.md) · [View the CSV](docs/ci-results.csv) · [Download standalone HTML](https://raw.githubusercontent.com/moneyflipin/appsec-workbench/main/docs/ci-results.html)
+
+### What did the checks catch?
 
 **Three findings before, three after.** Cppcheck recorded one new finding and one removal. Two active errors exceeded the policy limit. On the dynamic side, one CI job stopped before producing a measurement. Treating it as zero would lower the median by 1,812 executions.
 

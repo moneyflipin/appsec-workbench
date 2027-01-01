@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>CI · Local classifier</title>
+<style>body{max-width:980px;margin:4% auto;padding:0 16px;color:#183346;font:16px/1.55 system-ui}header{color:#05655a;font-weight:700;letter-spacing:2px}h1{line-height:1.15}section{border-top:3px solid #148272;margin:24px 0;break-inside:avoid;overflow:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:9px;text-align:right;border-bottom:1px solid #c9dedb}td:first-child,th:first-child{text-align:left}th{background:#e8f4f3}h2{font-size:18px;overflow-wrap:anywhere}p{color:#40566a}a{color:#05655a} @media print{body{font-size:10pt}section{overflow:visible}}</style>
+<header>APPSEC WORKBENCH · 0.7.0</header><h1>Should the change pass?</h1>
+<p>Three findings in both revisions. One appeared and one disappeared. The vendor exclusion leaves two active errors against a limit of zero. Hold for review.</p>
+<div style="overflow:auto"><svg xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;min-width:680px" viewBox="0 0 1040 424" role="img" aria-labelledby="title description">
+<title id="title">AppSec Workbench — CI results</title>
+<desc id="description">Three Cppcheck findings in each revision, one new and one removed. Five classifier measurements and one failed CPU check.</desc>
+<style>text{font-family:system-ui,sans-serif;fill:#edf6fb;font-size:18px} .k{fill:#76e4c3;letter-spacing:2px;font-size:15px;font-weight:700}.small{fill:#aec2d8;font-size:16px}.strong{font-size:30px;font-weight:700}.num{font-family:monospace;font-size:17px}.bad{fill:#ffb889}</style>
+<rect width="1040" height="424" rx="22" fill="#101e30"/>
+<path d="M470 35V385" stroke="#30455b"/>
+<text x="36" y="52" class="k">01 / CPPCHECK</text>
+<text x="36" y="101" class="strong">3 before → 3 after</text>
+<text x="36" y="134" class="small">One warning replaced another.</text>
+<circle cx="44" cy="188" r="5" fill="#ffb889"/><text x="63" y="194">New</text><text x="210" y="194" class="num">new.c</text>
+<circle cx="44" cy="228" r="5" fill="#76e4c3"/><text x="63" y="234">Removed</text><text x="210" y="234" class="num">sample.c</text>
+<circle cx="44" cy="268" r="5" fill="#9ab9ff"/><text x="63" y="274">Unchanged</text><text x="210" y="274" class="num">common.c</text>
+<circle cx="44" cy="308" r="5" fill="#aec2d8"/><text x="63" y="314">Excluded</text><text x="210" y="314" class="num">vendor/third_party.c</text>
+<rect x="36" y="340" width="395" height="48" rx="10" fill="#382e2c"/>
+<text x="54" y="371" class="bad">Review required · 2 active errors</text>
+<text x="510" y="52" class="k">02 / CLASSIFIER EXECUTIONS</text>
+<text x="510" y="101" class="strong">20,351 median</text>
+<text x="510" y="134" class="small">Five completed jobs · one missing result</text>
+<text x="510" y="181" class="num">53019278793</text><rect x="645" y="169" height="12" rx="6" width="261" fill="#76e4c3"/><text x="998" y="181" class="num" text-anchor="end">41,658</text>
+<text x="510" y="215" class="num">53048268963</text><rect x="645" y="203" height="12" rx="6" width="0" fill="#76e4c3"/><text x="998" y="215" class="num bad" text-anchor="end">CPU check failed</text>
+<text x="510" y="249" class="num">53048995120</text><rect x="645" y="237" height="12" rx="6" width="128" fill="#76e4c3"/><text x="998" y="249" class="num" text-anchor="end">20,398</text>
+<text x="510" y="283" class="num">53049285693</text><rect x="645" y="271" height="12" rx="6" width="100" fill="#76e4c3"/><text x="998" y="283" class="num" text-anchor="end">16,028</text>
+<text x="510" y="317" class="num">53049742937</text><rect x="645" y="305" height="12" rx="6" width="128" fill="#76e4c3"/><text x="998" y="317" class="num" text-anchor="end">20,351</text>
+<text x="510" y="351" class="num">53050092726</text><rect x="645" y="339" height="12" rx="6" width="105" fill="#76e4c3"/><text x="998" y="351" class="num" text-anchor="end">16,727</text>
+<text x="510" y="389" class="small">Across revisions and hosts · descriptive only</text>
+</svg>
+</div>
+<h2>Expected Cppcheck results before exclusions</h2>
+<section><table><thead><tr><th>Revision</th><th>File</th><th>Rule</th><th>Expected</th></tr></thead><tbody><tr><td>before</td><td>common.c</td><td>arrayIndexOutOfBounds</td><td>Yes</td></tr><tr><td>before</td><td>sample.c</td><td>invalidscanf</td><td>Yes</td></tr><tr><td>before</td><td>vendor/third_party.c</td><td>nullPointer</td><td>Yes</td></tr><tr><td>after</td><td>common.c</td><td>arrayIndexOutOfBounds</td><td>Yes</td></tr><tr><td>after</td><td>sample.c</td><td>invalidscanf</td><td>No</td></tr><tr><td>after</td><td>vendor/third_party.c</td><td>nullPointer</td><td>Yes</td></tr><tr><td>after</td><td>new.c</td><td>nullPointer</td><td>Yes</td></tr></tbody></table></section>
+<p>A small regression suite. Repeated files are counted once per revision. See the <a href="https://github.com/moneyflipin/appsec-workbench/actions/workflows/integration.yml">integration jobs</a>.</p><h1>CI · Local classifier</h1>
+<p>Selected 6 · Included 5 · Duplicates 0 · Unsuccessful 1 · Invalid 0</p>
+<p>Five completed jobs across three releases. One runner stopped at the CPU governor check. Different hosts make this a descriptive snapshot only.</p>
+<section><h2>#1 · CI ·  · 3 inputs </h2><table><thead><tr><th>Metric</th><th>n</th><th>Median</th><th>Min</th><th>Max</th><th>IQR</th><th>IQR %</th><th>95% CI</th></tr></thead><tbody>
+<tr><td>Executions</td><td>5 / 5</td><td>20351</td><td>16028</td><td>41658</td><td>3671</td><td>18.0384256302</td><td>—</td></tr>
+</tbody></table></section>
+<p>n counts available measurements out of included runs. A dash means unavailable. IQR % is relative to the median. Median intervals require six observations.</p>
+<p><a href="https://github.com/moneyflipin/appsec-workbench/actions/runs/53019278793">53019278793</a> · 41658</p><p><a href="https://github.com/moneyflipin/appsec-workbench/actions/runs/53048268963">53048268963</a> · CPU check failed</p><p><a href="https://github.com/moneyflipin/appsec-workbench/actions/runs/53048995120">53048995120</a> · 20398</p><p><a href="https://github.com/moneyflipin/appsec-workbench/actions/runs/53049285693">53049285693</a> · 16028</p><p><a href="https://github.com/moneyflipin/appsec-workbench/actions/runs/53049742937">53049742937</a> · 20351</p><p><a href="https://github.com/moneyflipin/appsec-workbench/actions/runs/53050092726">53050092726</a> · 16727</p></html>

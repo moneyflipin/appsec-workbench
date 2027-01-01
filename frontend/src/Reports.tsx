@@ -1,5 +1,5 @@
 import { Batch } from "./Batch";
-import { useState, useRef } from "react";
+import { useState, useRef, useMemo } from "react";
 import { FileSearch, Upload, ChevronLeft, ChevronRight } from "lucide-react";
 import {
   parse,
@@ -22,15 +22,28 @@ function Findings({ rows, t }: { rows: Finding[]; t: T }) {
     resolved: t("Resolved", "Устранены"),
     unchanged: t("Unchanged", "Без изменений"),
   };
-  const statuses = [...new Set(rows.map((r) => r.status))].filter(Boolean);
-  const match = rows.filter(
-    (r) =>
-      (!status || r.status === status) &&
-      (!level || r.level === level) &&
-      [r.rule, r.file, r.message, r.tool].some((s) =>
-        s.toLowerCase().includes(query.trim().toLowerCase()),
-      ),
-  );
+  const { levels, groups } = useMemo(() => {
+    const levels = new Map<string, number>(),
+      groups = new Map<string, number>();
+    for (const r of rows) {
+      levels.set(r.level, (levels.get(r.level) ?? 0) + 1);
+      if (r.status) groups.set(r.status, (groups.get(r.status) ?? 0) + 1);
+    }
+    return { levels, groups };
+  }, [rows]);
+  const needle = query.trim().toLowerCase();
+  const match = useMemo(() => {
+    if (!status && !level && !needle) return rows;
+    return rows.filter(
+      (r) =>
+        (!status || r.status === status) &&
+        (!level || r.level === level) &&
+        (!needle ||
+          [r.rule, r.file, r.message, r.tool].some((s) =>
+            s.toLowerCase().includes(needle),
+          )),
+    );
+  }, [rows, status, level, needle]);
   return (
     <>
       <div className="filters reportFilters">
@@ -54,11 +67,11 @@ function Findings({ rows, t }: { rows: Finding[]; t: T }) {
           <option value="">{t("Any severity", "Все уровни")}</option>
           {["error", "warning", "note", "none"].map((l) => (
             <option key={l} value={l}>
-              {l} · {rows.filter((r) => r.level === l).length}
+              {l} · {levels.get(l) ?? 0}
             </option>
           ))}
         </select>
-        {statuses.map((s) => (
+        {[...groups.keys()].map((s) => (
           <button
             key={s}
             data-group={s}
@@ -68,7 +81,7 @@ function Findings({ rows, t }: { rows: Finding[]; t: T }) {
               go(0);
             }}
           >
-            {labels[s]} · {rows.filter((r) => r.status === s).length}
+            {labels[s]} · {groups.get(s)}
           </button>
         ))}
         <button

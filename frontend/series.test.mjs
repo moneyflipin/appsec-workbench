@@ -96,3 +96,32 @@ assert.ok(page.includes("&lt;img"));
 assert.ok(!page.includes("<img"));
 for (const output of [page, csv(tricky)])
   assert.ok(!output.includes("PRIVATE_PATH"));
+
+import { evaluate, labels } from "./evaluation.mjs";
+const sarif = (items) =>
+  JSON.stringify({
+    version: "2.1.0",
+    runs: [
+      {
+        tool: { driver: { name: "Cppcheck" } },
+        results: items.map(([, file, ruleId]) => ({
+          ruleId,
+          message: { text: "test" },
+          locations: [
+            { physicalLocation: { artifactLocation: { uri: file } } },
+          ],
+        })),
+      },
+    ],
+  });
+const bad = evaluate(
+  sarif(labels.slice(1, 3)),
+  sarif([...labels.slice(3), labels[6], ["after", "other.c", "extra"]]),
+);
+assert.deepEqual(bad, {
+  tp: 5,
+  tn: 0,
+  fp: 1,
+  fn: 1,
+  unmatched: [["after", "other.c", "extra"]],
+});
