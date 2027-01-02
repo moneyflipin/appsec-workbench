@@ -21,6 +21,8 @@ jobs:
             # This job only checks the healthy classifier and its telemetry.
             # Hosted runners pipe core dumps. Do not change the host kernel settings.
             export AFL_I_DONT_CARE_ABOUT_MISSING_CRASHES=1
+            # Hosted CPU frequency varies. Check output integrity only, never throughput.
+            export AFL_SKIP_CPUFREQ=1
             bash scripts/check_examples.sh
             chown -R --reference=/project dast/artifacts sast/artifacts
           '
